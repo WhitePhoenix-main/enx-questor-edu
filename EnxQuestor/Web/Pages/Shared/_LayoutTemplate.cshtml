@@ -1,0 +1,37 @@
+﻿@{
+    var title = (string?)ViewData["Title"] ?? "EduAll";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    @* Общие стили *@
+    @await Html.PartialAsync("_HeadAssets")
+
+    @* Доп. стили страницы (необязательно) *@
+    @RenderSection("HeadStyles", required: false)
+</head>
+<body class="antialiased">
+@* Глобальные оверлеи *@
+<div class="overlay"></div>
+<div class="side-overlay"></div>
+
+@* Header / Навигация *@
+@await Html.PartialAsync("_MainNav")
+
+@* Основной контент *@
+<main role="main">
+    @RenderBody()
+</main>
+
+@* Общие скрипты (jQuery/Bootstrap/плагины/main) *@
+@await Html.PartialAsync("_ScriptsAssets")
+
+@* Скрипты конкретной страницы (необязательно) *@
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
