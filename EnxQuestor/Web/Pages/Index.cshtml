@@ -1,6 +1,6 @@
 ﻿@page
 @{
-    ViewData["Title"] = "EduAll — LMS, Tutors, Education & Online Course";
+    ViewData["Title"] = "EduAll — LMS, Репетиторы, Образование и Онлайн-курсы";
     Layout = "Shared/_LayoutTemplate";
 }
 
@@ -17,20 +17,24 @@
                 <div class="banner-content pe-md-4">
                     <div class="flex-align gap-8 mb-16" data-aos="fade-down">
                         <span class="w-8 h-8 bg-main-600 rounded-circle"></span>
-                        <h5 class="text-main-600 mb-0"> Your Future, Achieve Success</h5>
+                        <h5 class="text-main-600 mb-0">Ваше будущее — ваш успех</h5>
                     </div>
 
-                    <h1 class="display2 mb-24">Find Your <span class="text-main-two-600">Ideal</span>
-                        Course, Build <span class="text-main-600">Skills</span>
+                    <h1 class="display2 mb-24">
+                        Найдите <span class="text-main-two-600">идеальный</span> курс,
+                        развивайте <span class="text-main-600">навыки</span>
                     </h1>
-                    <p class="text-neutral-500 text-line-2">Welcome to EduAll, where learning knows no bounds...</p>
+                    <p class="text-neutral-500 text-line-2">
+                        Добро пожаловать в EduAll — здесь обучение не знает границ: современные курсы,
+                        опытные наставники и удобный формат для вашего роста.
+                    </p>
 
                     <div class="buttons-wrapper flex-align flex-wrap gap-24 mt-40">
                         <a asp-page="/Course/Grid" class="btn btn-main rounded-pill flex-align gap-8">
-                            Browse Courses <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
+                            Смотреть курсы <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
                         </a>
                         <a asp-page="/About" class="btn btn-outline-main rounded-pill flex-align gap-8">
-                            About Us <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
+                            О нас <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
                         </a>
                     </div>
                 </div>
@@ -39,14 +43,14 @@
             <div class="col-xl-6">
                 <div class="banner-thumb position-relative">
                     <img src="~/assets/images/thumbs/banner-img.png"
-                         alt="Banner"
+                         alt="Баннер"
                          class="banner-thumb__img rounded-12"
                          asp-append-version="true" />
 
                     <img src="~/assets/images/shapes/curve-arrow.png" alt="" class="curve-arrow position-absolute" asp-append-version="true" />
 
                     <div class="banner-box one px-24 py-12 rounded-12 bg-white fw-medium box-shadow-lg d-inline-block">
-                        <span class="text-main-600">36k+</span> Enrolled Students
+                        <span class="text-main-600">36k+</span> обучающихся студентов
                         <div class="enrolled-students mt-12">
                             <img src="~/assets/images/thumbs/enroll-student-img1.png" alt="" class="w-48 h-48 rounded-circle object-fit-cover" asp-append-version="true" />
                             <!-- ... -->
@@ -56,15 +60,15 @@
                     <div class="banner-box two px-24 py-12 rounded-12 bg-white fw-medium box-shadow-lg flex-align d-inline-flex gap-16">
                         <span class="banner-box__icon flex-shrink-0 w-48 h-48 bg-purple-400 text-white text-2xl flex-center rounded-circle"><i class="ph ph-watch"></i></span>
                         <div>
-                            <h6 class="mb-4">20% OFF</h6>
-                            <span>For All Courses</span>
+                            <h6 class="mb-4">Скидка 20%</h6>
+                            <span>на все курсы</span>
                         </div>
                     </div>
 
                     <div class="banner-box three px-24 py-12 rounded-12 bg-white fw-medium box-shadow-lg flex-align d-inline-flex gap-16">
                         <span class="banner-box__icon flex-shrink-0 w-48 h-48 bg-main-50 text-main-600 text-2xl flex-center rounded-circle"><i class="ph ph-phone-call"></i></span>
                         <div>
-                            <span>Online Supports</span>
+                            <span>Онлайн-поддержка</span>
                             <a href="tel:(704)555-0127" class="mt-8 fw-medium text-xl d-block text-main-600 hover-text-main-500">(704) 555-0127</a>
                         </div>
                     </div>
@@ -74,7 +78,7 @@
     </div>
 </section>
 
-@* Дальше подключай секции как partial’ы:
+@* Далее подключай секции как partial’ы:
    @await Html.PartialAsync("_BrandStrip")
    @await Html.PartialAsync("_FeaturesCarousel")
    @await Html.PartialAsync("_ExploreCourses")

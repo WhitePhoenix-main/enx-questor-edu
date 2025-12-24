@@ -13,7 +13,7 @@
     @await Html.PartialAsync("_HeadAssets")
 
     @* Доп. стили страницы (необязательно) *@
-    @RenderSection("HeadStyles", required: false)
+    @await RenderSectionAsync("HeadStyles", required: false)
 </head>
 <body class="antialiased">
 @* Глобальные оверлеи *@
