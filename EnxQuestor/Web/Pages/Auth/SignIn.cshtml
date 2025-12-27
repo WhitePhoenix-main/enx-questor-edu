@@ -1,5 +1,5 @@
 ﻿@page
-@model Web.Pages.SignInModel
+@model Web.Pages.Auth.SignInModel
 
 @{
     ViewData["Title"] = "EduAll — Вход";
@@ -45,7 +45,8 @@
                         <div class="mb-16">
                             <p class="text-neutral-500">
                                 Нет аккаунта?
-                                <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl"
+                                @*TODO: Перепроверить ссылку*@
+                                <a asp-page="@Url.RegisterUrl()" asp-route-returnUrl="@Model.ReturnUrl"
                                    class="fw-semibold text-main-600 hover-text-decoration-underline">Зарегистрироваться</a>
                             </p>
                         </div>

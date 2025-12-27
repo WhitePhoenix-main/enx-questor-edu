@@ -1,0 +1,73 @@
+﻿@page
+@model Web.Pages.Auth.RegisterModel
+
+@{
+    ViewData["Title"] = "EdullAll - Регистрация";
+    Layout = "Shared/_LayoutTemplate";
+}
+<!-- ============================== Tutor Details Section Start ============================== -->
+<div class="account py-120 position-relative">
+    <div class="container">
+        <div class="row gy-4 align-items-center">
+            <div class="col-lg-6">
+                <div class="bg-main-25 border border-neutral-30 rounded-8 p-32">
+                    <div class="mb-40">
+                        <h3 class="mb-16 text-neutral-500">Давайте начнём!</h3>
+                        <p class="text-neutral-500">Пожалуйста, введите ваш email, чтобы начать регистрацию</p>
+                    </div>
+                    <form id="account" method="post">
+                        <div class="row gy-4">
+                            <div class="col-sm-6">
+                                <label for="fname" class="fw-medium text-lg text-neutral-500 mb-16">Имя</label>
+                                <input type="text" class="common-input rounded-pill" id="fname" placeholder="Введите ваше имя">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="lname" class="fw-medium text-lg text-neutral-500 mb-16">Фамилия</label>
+                                <input type="text" class="common-input rounded-pill" id="lname" placeholder="Введите вашу фамилию">
+                            </div>
+                            <div class="col-sm-12">
+                                <label for="email" class="fw-medium text-lg text-neutral-500 mb-16">Email</label>
+                                <input asp-for="@Model.Input.Email" type="email" class="common-input rounded-pill" id="email" placeholder="Введите ваш email...">
+                            </div>
+                            <div class="col-sm-12">
+                                <label for="password" class="fw-medium text-lg text-neutral-500 mb-16">Пароль</label>
+                                <div class="position-relative">
+                                    <input asp-for="@Model.Input.Password" type="password" class="common-input rounded-pill" id="password" placeholder="Введите ваш пароль...">
+                                    <span class="toggle-password position-absolute top-50 inset-inline-end-0 me-16 translate-middle-y ph-bold ph-eye-closed" id="#password"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <label for="password" class="fw-medium text-lg text-neutral-500 mb-16">Повторить пароль</label>
+                                <div class="position-relative">
+                                    <input asp-for="@Model.Input.ConfirmPassword" type="password" class="common-input rounded-pill" id="conf_password" placeholder="Введите ваш пароль...">
+                                    <span class="toggle-password position-absolute top-50 inset-inline-end-0 me-16 translate-middle-y ph-bold ph-eye-closed" id="#password"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <p class="text-neutral-500 mt-8">Уже есть аккаунт?
+                                    <a href="@Url.SignInUrl()" class="fw-semibold text-main-600 hover-text-decoration-underline">Войти</a>
+                                </p>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="mt-20">
+                                    <button type="submit" class="btn btn-main rounded-pill flex-center gap-8">
+                                        Зарегистрироваться
+                                        <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-6 d-lg-block d-none">
+                <div class="account-img">
+                    <img src="~/assets/images/thumbs/account-img.png" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

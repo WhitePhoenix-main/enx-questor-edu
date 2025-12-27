@@ -2,14 +2,26 @@
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
+using Infrastructure.Routing;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
 using Web.Identity;
+using Web.Pages.Auth;
 
-namespace Web.Pages
+public static class CalendarPageUrls
+{
+    public static string SignInUrl(this IUrlHelper url)
+        => url.PageUrl("/Auth/SignIn", nameof(SignInModel.OnPostAsync));
+    public static string RegisterUrl(this IUrlHelper url)
+        => url.PageUrl("/Auth/Register", nameof(RegisterModel.OnGetAsync));
+    public static string RegisterAccount(this IUrlHelper url)
+        => url.PageUrl("/Auth/Register", nameof(RegisterModel.OnPostAsync));
+    
+}
+namespace Web.Pages.Auth
 {
     public class SignInModel : PageModel
     {
