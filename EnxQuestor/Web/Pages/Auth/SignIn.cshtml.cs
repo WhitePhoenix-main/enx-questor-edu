@@ -19,6 +19,10 @@ public static class CalendarPageUrls
         => url.PageUrl("/Auth/Register", nameof(RegisterModel.OnGetAsync));
     public static string RegisterAccount(this IUrlHelper url)
         => url.PageUrl("/Auth/Register", nameof(RegisterModel.OnPostAsync));
+    public static string ForgotPassword(this IUrlHelper url)
+        => url.PageUrl("/Auth/ForgotPassword", nameof(ForgotPasswordModel.OnGet));
+    public static string ForgotPasswordConfirmation(this IUrlHelper url)
+        => url.PageUrl("/Auth/ForgotPasswordConfirmation", nameof(ForgotPasswordConfirmationModel.OnGet));
     
 }
 namespace Web.Pages.Auth
