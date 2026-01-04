@@ -1,4 +1,5 @@
 ﻿@using Microsoft.AspNetCore.Mvc.RazorPages
+@using Web.Pages.Courses
 @{
     var current = (ViewContext.ActionDescriptor as PageActionDescriptor)?.ViewEnginePath ?? "";
     string Active(string page) => current.Equals(page, StringComparison.OrdinalIgnoreCase) ? "activePage" : "";
@@ -6,7 +7,7 @@
 <!-- ==================== Кнопка «Вверх» ==================== -->
 <div class="progress-wrap">
     <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
-        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98" />
+        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
     </svg>
 </div>
 <!-- ==================== Кнопка «Вверх» ==================== -->
@@ -26,7 +27,8 @@
                 <!-- Выбор категории -->
                 <div class="d-sm-block d-none">
                     <div class="header-select border border-neutral-30 bg-main-25 rounded-pill position-relative">
-                        <span class="select-icon position-absolute top-50 translate-middle-y inset-inline-start-0 z-1 ms-lg-4 ms-12 text-xl pointer-event-none d-flex">
+                        <span
+                            class="select-icon position-absolute top-50 translate-middle-y inset-inline-start-0 z-1 ms-lg-4 ms-12 text-xl pointer-event-none d-flex">
                             <i class="ph-bold ph-squares-four"></i>
                         </span>
                         <select class="js-example-basic-single border-0" name="state">
@@ -53,33 +55,44 @@
                             <a href="javascript:void(0)" class="nav-menu__link">Главная</a>
                             <ul class="nav-submenu scroll-sm">
                                 <li class="nav-submenu__item activePage">
-                                    <a href="index.html" class="nav-submenu__link hover-bg-neutral-30"> Главная — LMS</a>
+                                    <a href="index.html" class="nav-submenu__link hover-bg-neutral-30"> Главная —
+                                        LMS</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="index-2.html" class="nav-submenu__link hover-bg-neutral-30"> Главная — Онлайн-курсы</a>
+                                    <a href="index-2.html" class="nav-submenu__link hover-bg-neutral-30"> Главная —
+                                        Онлайн-курсы</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="index-3.html" class="nav-submenu__link hover-bg-neutral-30"> Главная — Университет</a>
+                                    <a href="index-3.html" class="nav-submenu__link hover-bg-neutral-30"> Главная —
+                                        Университет</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="index-4.html" class="nav-submenu__link hover-bg-neutral-30"> Главная — Репетитор</a>
+                                    <a href="index-4.html" class="nav-submenu__link hover-bg-neutral-30"> Главная —
+                                        Репетитор</a>
                                 </li>
                             </ul>
                         </li>
+                        <li class="nav-menu__item">
+                            <a href="@Url.CourseIndex()" class="nav-menu__link">Курсы</a>
+                        </li>
                         <li class="nav-menu__item has-submenu">
-                            <a href="javascript:void(0)" class="nav-menu__link">Курсы</a>
+                            <a href="javascript:void(0)" class="nav-menu__link">К</a>
                             <ul class="nav-submenu scroll-sm">
                                 <li class="nav-submenu__item">
-                                    <a href="course.html" class="nav-submenu__link hover-bg-neutral-30"> Курсы — сетка</a>
+                                    <a href="course.html" class="nav-submenu__link hover-bg-neutral-30"> Курсы —
+                                        сетка</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="course-list-view.html" class="nav-submenu__link hover-bg-neutral-30"> Курсы — список</a>
+                                    <a href="course-list-view.html" class="nav-submenu__link hover-bg-neutral-30"> Курсы
+                                        — список</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="course-details.html" class="nav-submenu__link hover-bg-neutral-30"> Карточка курса</a>
+                                    <a href="course-details.html" class="nav-submenu__link hover-bg-neutral-30">
+                                        Карточка курса</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="lesson-details.html" class="nav-submenu__link hover-bg-neutral-30"> Детали урока</a>
+                                    <a href="lesson-details.html" class="nav-submenu__link hover-bg-neutral-30"> Детали
+                                        урока</a>
                                 </li>
                             </ul>
                         </li>
@@ -93,40 +106,50 @@
                                     <a href="about-two.html" class="nav-submenu__link hover-bg-neutral-30"> О нас 2</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="about-three.html" class="nav-submenu__link hover-bg-neutral-30"> О нас 3</a>
+                                    <a href="about-three.html" class="nav-submenu__link hover-bg-neutral-30"> О нас
+                                        3</a>
                                 </li>
                                 <li class="nav-submenu__item">
                                     <a href="about-four.html" class="nav-submenu__link hover-bg-neutral-30"> О нас 4</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="instructor.html" class="nav-submenu__link hover-bg-neutral-30"> Преподаватели</a>
+                                    <a href="instructor.html" class="nav-submenu__link hover-bg-neutral-30">
+                                        Преподаватели</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="instructor-two.html" class="nav-submenu__link hover-bg-neutral-30"> Преподаватели 2</a>
+                                    <a href="instructor-two.html" class="nav-submenu__link hover-bg-neutral-30">
+                                        Преподаватели 2</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="instructor-details.html" class="nav-submenu__link hover-bg-neutral-30"> Преподаватель — детали</a>
+                                    <a href="instructor-details.html" class="nav-submenu__link hover-bg-neutral-30">
+                                        Преподаватель — детали</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="tutor.html" class="nav-submenu__link hover-bg-neutral-30"> Премиум-репетиторы</a>
+                                    <a href="tutor.html" class="nav-submenu__link hover-bg-neutral-30">
+                                        Премиум-репетиторы</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="tutor-details.html" class="nav-submenu__link hover-bg-neutral-30"> Премиум-репетитор — детали</a>
+                                    <a href="tutor-details.html" class="nav-submenu__link hover-bg-neutral-30">
+                                        Премиум-репетитор — детали</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="faq.html" class="nav-submenu__link hover-bg-neutral-30"> Вопросы и ответы</a>
+                                    <a href="faq.html" class="nav-submenu__link hover-bg-neutral-30"> Вопросы и
+                                        ответы</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="tuition-jobs.html" class="nav-submenu__link hover-bg-neutral-30"> Вакансии репетиторов</a>
+                                    <a href="tuition-jobs.html" class="nav-submenu__link hover-bg-neutral-30"> Вакансии
+                                        репетиторов</a>
                                 </li>
                                 <li class="nav-submenu__item">
                                     <a href="events.html" class="nav-submenu__link hover-bg-neutral-30"> События</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="event-details.html" class="nav-submenu__link hover-bg-neutral-30"> Событие — детали</a>
+                                    <a href="event-details.html" class="nav-submenu__link hover-bg-neutral-30"> Событие
+                                        — детали</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="apply-admission.html" class="nav-submenu__link hover-bg-neutral-30"> Подать заявку на обучение</a>
+                                    <a href="apply-admission.html" class="nav-submenu__link hover-bg-neutral-30"> Подать
+                                        заявку на обучение</a>
                                 </li>
                             </ul>
                         </li>
@@ -137,13 +160,16 @@
                                     <a href="blog.html" class="nav-submenu__link hover-bg-neutral-30"> Блог — сетка</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="blog-list.html" class="nav-submenu__link hover-bg-neutral-30"> Блог — список</a>
+                                    <a href="blog-list.html" class="nav-submenu__link hover-bg-neutral-30"> Блог —
+                                        список</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="blog-classic.html" class="nav-submenu__link hover-bg-neutral-30"> Блог — классический</a>
+                                    <a href="blog-classic.html" class="nav-submenu__link hover-bg-neutral-30"> Блог —
+                                        классический</a>
                                 </li>
                                 <li class="nav-submenu__item">
-                                    <a href="blog-details.html" class="nav-submenu__link hover-bg-neutral-30"> Публикация — детали</a>
+                                    <a href="blog-details.html" class="nav-submenu__link hover-bg-neutral-30">
+                                        Публикация — детали</a>
                                 </li>
                             </ul>
                         </li>
@@ -158,8 +184,11 @@
             <!-- Правая часть хэдера -->
             <div class="header-right flex-align">
                 <form action="#" class="search-form position-relative d-xl-block d-none">
-                    <input type="text" class="common-input rounded-pill bg-main-25 pe-44 border-neutral-30" placeholder="Поиск…">
-                    <button type="submit" class="w-36 h-36 bg-main-600 hover-bg-main-700 rounded-circle flex-center text-md text-white position-absolute top-50 translate-middle-y inset-inline-end-0 me-8" aria-label="Найти">
+                    <input type="text" class="common-input rounded-pill bg-main-25 pe-44 border-neutral-30"
+                           placeholder="Поиск…">
+                    <button type="submit"
+                            class="w-36 h-36 bg-main-600 hover-bg-main-700 rounded-circle flex-center text-md text-white position-absolute top-50 translate-middle-y inset-inline-end-0 me-8"
+                            aria-label="Найти">
                         <i class="ph-bold ph-magnifying-glass"></i>
                     </button>
                 </form>
@@ -169,13 +198,16 @@
                 }
                 else
                 {
-                    <a href="@Url.SignInUrl()" class="info-action w-52 h-52 bg-main-25 hover-bg-main-600 border border-neutral-30 rounded-circle flex-center text-2xl text-neutral-500 hover-text-white hover-border-main-600" title="Войти">
+                    <a href="@Url.SignInUrl()"
+                       class="info-action w-52 h-52 bg-main-25 hover-bg-main-600 border border-neutral-30 rounded-circle flex-center text-2xl text-neutral-500 hover-text-white hover-border-main-600"
+                       title="Войти">
                         <i class="ph ph-user-circle"></i>
                     </a>
                 }
-                
-                <button type="button" class="toggle-mobileMenu d-lg-none text-neutral-200 flex-center" aria-label="Открыть меню">
-                    <i class="ph ph-list"></i> 
+
+                <button type="button" class="toggle-mobileMenu d-lg-none text-neutral-200 flex-center"
+                        aria-label="Открыть меню">
+                    <i class="ph ph-list"></i>
                 </button>
             </div>
             <!-- Правая часть хэдера конец -->
