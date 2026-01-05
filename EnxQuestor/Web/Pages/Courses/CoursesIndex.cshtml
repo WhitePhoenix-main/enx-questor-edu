@@ -252,7 +252,7 @@
 
             <div class="col-lg-8">
                 @{
-                    var t = _dbContext.Scenarios.ToList();
+                    var t = _dbContext.Courses.ToList();
                 }
                 <div class="course-list-wrapper">
                     <div class="flex-between gap-16 flex-wrap mb-40">
@@ -282,7 +282,7 @@
                                     <div
                                         class="course-item bg-main-25 rounded-16 p-12 h-100 border border-neutral-30 list-view">
                                         <div class="course-item__thumb rounded-12 overflow-hidden position-relative">
-                                            <a href="course-details.html" class="w-100 h-100">
+                                            <a href="@Url.CaourseIndex(scenario.Id.ToString())" class="w-100 h-100">
                                                 <img src="~/assets/images/thumbs/course-img1.png" alt="Изображение курса"
                                                      class="course-item__img rounded-12 cover-img transition-2">
                                             </a>
