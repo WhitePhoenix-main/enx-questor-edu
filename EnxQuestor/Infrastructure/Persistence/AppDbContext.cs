@@ -1,6 +1,7 @@
 
 using Domain.Achievements;
 using Domain.Attempts;
+using Domain.Courses;
 using Domain.Scenarios;
 using Domain.Telegram;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Infrastructure.Persistence;
 public sealed class AppDbContext : DbContext
 {
+    public DbSet<Course> Courses => Set<Course>();
     public DbSet<Scenario> Scenarios => Set<Scenario>();
     public DbSet<ScenarioStep> ScenarioSteps => Set<ScenarioStep>();
     public DbSet<Attempt> Attempts => Set<Attempt>();
@@ -22,7 +24,8 @@ public sealed class AppDbContext : DbContext
     {
         base.OnModelCreating(b);
         b.HasDefaultSchema("public");
-        b.Entity<Scenario>(e =>
+
+        b.Entity<Course>(e =>
         {
             e.HasKey(x => x.Id);
             e.Property(x => x.Title).HasMaxLength(200).IsRequired();
@@ -30,6 +33,20 @@ public sealed class AppDbContext : DbContext
             e.HasIndex(x => x.Slug).IsUnique();
             e.Property(x => x.Tags).HasMaxLength(200);
             e.Property(x => x.Description).HasMaxLength(4000);
+            e.Property(x => x.CoverImageUrl).HasMaxLength(500);
+            e.Property(x => x.AuthorId).HasMaxLength(128).IsRequired();
+        });
+
+        b.Entity<Scenario>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Slug).HasMaxLength(200).IsRequired();
+            e.HasIndex(x => x.Slug).IsUnique();
+            e.HasIndex(x => x.CourseId);
+            e.Property(x => x.Tags).HasMaxLength(200);
+            e.Property(x => x.Description).HasMaxLength(4000);
+            e.HasOne<Course>().WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.SetNull);
             e.HasMany<ScenarioStep>().WithOne().HasForeignKey(x => x.ScenarioId).OnDelete(DeleteBehavior.Cascade);
         });
         b.Entity<ScenarioStep>(e =>
