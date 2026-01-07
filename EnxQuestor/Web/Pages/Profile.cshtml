@@ -1,9 +1,157 @@
-
 @page
 @model Web.Pages.Me.ProfileModel
-<h1 class="text-xl font-bold mb-4">Профиль</h1>
-<p>Telegram: @(Model.TelegramId is null ? "не привязан" : Model.TelegramId)</p>
-<form method="post">
-  <button class="btn" formaction="?handler=Generate">Сгенерировать код привязки</button>
-</form>
-@if (Model.OneTimeCode is string c) { <p class="mt-2">Отправьте боту этот код: <b>@c</b></p> }
+
+@{
+    ViewData["Title"] = "Личный кабинет — EnxQuestor";
+    Layout = "Shared/_LayoutTemplate";
+    var avatar = string.IsNullOrWhiteSpace(Model.AvatarUrl)
+        ? Url.Content("~/assets/images/thumbs/user-img1.png")
+        : Model.AvatarUrl;
+}
+
+<section class="account py-120 position-relative">
+    <div class="container">
+        <div class="row gy-4 align-items-start">
+            <div class="col-xl-4">
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+                    <div class="flex-align gap-16">
+                        <img src="@avatar" alt="Аватар" class="w-80 h-80 rounded-circle object-fit-cover border border-neutral-30" />
+                        <div class="flex-grow-1">
+                            <h4 class="mb-4">@Model.DisplayName</h4>
+                            @if (!string.IsNullOrWhiteSpace(Model.Email))
+                            {
+                                <p class="text-neutral-500 mb-0">@Model.Email</p>
+                            }
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Bio))
+                    {
+                        <div class="mt-20">
+                            <p class="text-neutral-500 mb-0">@Model.Bio</p>
+                        </div>
+                    }
+
+                    <div class="mt-24 d-flex flex-column gap-12">
+                        <a asp-page="/MyCourses" class="btn btn-main rounded-pill flex-center gap-8">
+                            Мои курсы
+                            <i class="ph-bold ph-books d-flex text-lg"></i>
+                        </a>
+                        <a asp-page="/ProfileSettings" class="btn btn-outline-main rounded-pill flex-center gap-8">
+                            Настройки профиля
+                            <i class="ph-bold ph-gear-six d-flex text-lg"></i>
+                        </a>
+                        <form method="post" asp-area="Identity" asp-page="/Account/Logout">
+                            <button type="submit" class="btn btn-outline-danger rounded-pill flex-center gap-8 w-100">
+                                Выйти
+                                <i class="ph-bold ph-sign-out d-flex text-lg"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-32 mt-24">
+                    <div class="flex-between gap-8 flex-wrap mb-12">
+                        <h5 class="mb-0">Telegram</h5>
+                        @if (!string.IsNullOrWhiteSpace(Model.TelegramId))
+                        {
+                            <span class="badge bg-success">Привязан</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Не привязан</span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.TelegramId))
+                    {
+                        <p class="text-neutral-500 mb-0">
+                            Аккаунт связан.
+                            @if (!string.IsNullOrWhiteSpace(Model.TelegramUsername))
+                            {
+                                <span> Username: <span class="fw-semibold text-neutral-700">@Model.TelegramUsername</span></span>
+                            }
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-neutral-500 mb-16">
+                            Чтобы привязать Telegram, откройте нашего бота и отправьте одноразовый код.
+                            Код действует 15 минут.
+                        </p>
+
+                        <form method="post">
+                            <button class="btn btn-main rounded-pill flex-center gap-8" formaction="?handler=Generate">
+                                Получить код
+                                <i class="ph-bold ph-key d-flex text-lg"></i>
+                            </button>
+                        </form>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.OneTimeCode))
+                        {
+                            <div class="bg-white border border-neutral-30 rounded-16 p-20 mt-16">
+                                <div class="flex-between gap-12 flex-wrap">
+                                    <span class="text-neutral-500">Код:</span>
+                                    <span class="fw-bold text-main-600 text-lg" style="letter-spacing: 2px;">@Model.OneTimeCode</span>
+                                </div>
+                                @if (Model.OneTimeCodeExpiresAt is not null)
+                                {
+                                    <div class="mt-8 text-neutral-500 text-sm">
+                                        Действителен до: @Model.OneTimeCodeExpiresAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="col-xl-8">
+                <div class="row gy-4">
+                    <div class="col-md-3 col-6">
+                        <div class="bg-main-25 border border-neutral-30 rounded-16 p-24 h-100">
+                            <p class="text-neutral-500 mb-8">Курсы</p>
+                            <h3 class="mb-0">@Model.CoursesCount</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="bg-main-25 border border-neutral-30 rounded-16 p-24 h-100">
+                            <p class="text-neutral-500 mb-8">Сценарии</p>
+                            <h3 class="mb-0">@Model.CompletedScenariosCount</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="bg-main-25 border border-neutral-30 rounded-16 p-24 h-100">
+                            <p class="text-neutral-500 mb-8">Очки</p>
+                            <h3 class="mb-0">@Model.TotalScore</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="bg-main-25 border border-neutral-30 rounded-16 p-24 h-100">
+                            <p class="text-neutral-500 mb-8">Достижения</p>
+                            <h3 class="mb-0">@Model.AchievementsCount</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-32 mt-24">
+                    <h4 class="mb-12">Быстрые действия</h4>
+                    <div class="d-flex flex-wrap gap-12">
+                        <a asp-page="/Courses/CoursesIndex" class="btn btn-outline-main rounded-pill flex-center gap-8">
+                            Каталог курсов
+                            <i class="ph-bold ph-magnifying-glass d-flex text-lg"></i>
+                        </a>
+                        <a asp-page="/MyCourses" class="btn btn-outline-main rounded-pill flex-center gap-8">
+                            Прогресс
+                            <i class="ph-bold ph-chart-line-up d-flex text-lg"></i>
+                        </a>
+                        <a asp-page="/ProfileSettings" class="btn btn-outline-main rounded-pill flex-center gap-8">
+                            Профиль
+                            <i class="ph-bold ph-user d-flex text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

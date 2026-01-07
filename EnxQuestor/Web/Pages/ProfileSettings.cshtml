@@ -1,0 +1,81 @@
+@page
+@model Web.Pages.ProfileSettingsModel
+
+@{
+    ViewData["Title"] = "Настройки профиля — EnxQuestor";
+    Layout = "Shared/_LayoutTemplate";
+    var avatar = string.IsNullOrWhiteSpace(Model.Input.AvatarUrl)
+        ? (string.IsNullOrWhiteSpace(Model.CurrentAvatarUrl) ? Url.Content("~/assets/images/thumbs/user-img1.png") : Model.CurrentAvatarUrl)
+        : Model.Input.AvatarUrl;
+}
+
+<div class="account py-120 position-relative">
+    <div class="container">
+        <div class="row gy-4 align-items-start">
+            <div class="col-lg-5">
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+                    <h3 class="mb-16 text-neutral-500">Настройки профиля</h3>
+                    <p class="text-neutral-500 mb-24">Обновите имя, аватар и описание — это будет видно в вашем личном кабинете.</p>
+
+                    <div class="flex-align gap-16">
+                        <img src="@avatar" alt="Аватар" class="w-80 h-80 rounded-circle object-fit-cover border border-neutral-30" />
+                        <div>
+                            <p class="mb-4 fw-semibold text-neutral-700">Превью</p>
+                            <p class="mb-0 text-neutral-500 text-sm">Можно указать ссылку на изображение или оставить пустым.</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-24 d-flex flex-column gap-12">
+                        <a asp-page="/Profile" class="btn btn-main rounded-pill flex-center gap-8">
+                            Назад в кабинет
+                            <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
+                        </a>
+                        <a asp-page="/MyCourses" class="btn btn-outline-main rounded-pill flex-center gap-8">
+                            Мои курсы
+                            <i class="ph-bold ph-books d-flex text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+                    @if (!string.IsNullOrWhiteSpace(Model.Toast))
+                    {
+                        <div class="alert alert-success rounded-16 mb-24">@Model.Toast</div>
+                    }
+
+                    <form method="post">
+                        <div class="mb-24">
+                            <label asp-for="Input.DisplayName" class="fw-medium text-lg text-neutral-500 mb-16"></label>
+                            <input asp-for="Input.DisplayName" class="common-input rounded-pill" placeholder="Например: Den" />
+                            <span asp-validation-for="Input.DisplayName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-24">
+                            <label asp-for="Input.AvatarUrl" class="fw-medium text-lg text-neutral-500 mb-16"></label>
+                            <input asp-for="Input.AvatarUrl" class="common-input rounded-pill" placeholder="https://..." />
+                            <span asp-validation-for="Input.AvatarUrl" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-24">
+                            <label asp-for="Input.Bio" class="fw-medium text-lg text-neutral-500 mb-16"></label>
+                            <textarea asp-for="Input.Bio" class="common-input rounded-16" rows="5" placeholder="Пара строк о себе..."></textarea>
+                            <span asp-validation-for="Input.Bio" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-main rounded-pill flex-center gap-8">
+                            Сохранить
+                            <i class="ph-bold ph-check d-flex text-lg"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}
