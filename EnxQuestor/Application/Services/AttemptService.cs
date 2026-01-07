@@ -7,6 +7,7 @@ using Application.DTO;
 using Domain.Attempts;
 using Domain.Attempts.Events;
 using Domain.Common;
+using Domain.Courses;
 using Domain.Scenarios;
 using Microsoft.EntityFrameworkCore;
 
@@ -49,6 +50,22 @@ public sealed class AttemptService : IAttemptService
 
         _db.Add(attempt);
         await _db.SaveChangesAsync(ct);
+
+        // 4) Автопривязка к курсу ("Мои курсы") при первом запуске сценария
+        var courseId = await _db.Set<Scenario>()
+            .Where(s => s.Id == req.ScenarioId)
+            .Select(s => s.CourseId)
+            .FirstAsync(ct);
+
+        if (courseId is Guid cid)
+        {
+            var enrollments = _db.Set<CourseEnrollment>();
+            var existingEnrollment =
+                await enrollments.FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == cid, ct);
+            if (existingEnrollment is null) enrollments.Add(CourseEnrollment.Create(cid, userId));
+            else existingEnrollment.TouchActivity();
+            await _db.SaveChangesAsync(ct);
+        }
 
         return new StartAttemptResponse(attempt.Id);
     }
