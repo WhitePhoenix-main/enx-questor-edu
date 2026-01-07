@@ -1,8 +1,10 @@
 using System;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Domain.Achievements;
+using Domain.Courses;
 using Domain.Scenarios;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,11 +22,36 @@ public static class DataSeeder
         using var scope = sp.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        if (!await db.Scenarios.AnyAsync(ct))
+        // ----- Courses + Scenarios -----
+        var hasCourses = await db.Courses.AnyAsync(ct);
+        var hasScenarios = await db.Scenarios.AnyAsync(ct);
+
+        Course? demoCourse = null;
+
+        if (!hasCourses)
         {
+            demoCourse = Course.Create(
+                title: "Демо-курс: основы разработки",
+                slug: "demo-dev-basics",
+                authorId: teacherId,
+                description: "Небольшой демонстрационный курс, который объединяет несколько сценариев.",
+                tags: "demo,dev",
+                coverImageUrl: null);
+            demoCourse.Publish(true);
+            db.Courses.Add(demoCourse);
+        }
+
+        if (!hasScenarios)
+        {
+            var courseId = demoCourse?.Id;
+
+            if (courseId is null)
+                courseId = await db.Courses.Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct);
+
             var sc1 = Scenario.Create(
                 "Введение в SOLID", "solid-intro", teacherId, 1,
-                "Теория + проверка ключевых принципов.", "oop,solid");
+                "Теория + проверка ключевых принципов.", "oop,solid",
+                courseId: courseId);
 
             var sc1_s1 = JsonSerializer.Serialize(new { md = "## Принципы SOLID" });
             var sc1_s2 = JsonSerializer.Serialize(new
@@ -56,7 +83,8 @@ public static class DataSeeder
 
             var sc2 = Scenario.Create(
                 "Тест по Git", "git-quiz", teacherId, 1,
-                "Быстрый квиз по Git.", "git");
+                "Быстрый квиз по Git.", "git",
+                courseId: courseId);
 
             var sc2_s1 = JsonSerializer.Serialize(new
             {

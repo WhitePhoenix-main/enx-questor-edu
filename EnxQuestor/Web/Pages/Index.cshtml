@@ -1,14 +1,112 @@
-
-@page
-@model IndexModel
-<h1 class="text-2xl font-bold mb-4">Сценарии</h1>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-@foreach (var s in Model.Scenarios)
-{
-  <div class="rounded border bg-white p-4">
-    <h2 class="font-semibold text-lg"><a href="/Scenarios/@s.Slug">@s.Title</a></h2>
-    <p class="text-slate-600">@s.Description</p>
-    <div class="text-sm text-slate-500 mt-2">Теги: @s.Tags • Сложность: @s.Difficulty</div>
-  </div>
+﻿@page
+@{
+    ViewData["Title"] = "EduAll — LMS, Репетиторы, Образование и Онлайн-курсы";
+    Layout = "Shared/_LayoutTemplate";
 }
-</div>
+
+<section class="banner py-80 position-relative overflow-hidden">
+    <img src="~/assets/images/shapes/shape1.png" alt="" class="shape one animation-rotation" asp-append-version="true" />
+    <img src="~/assets/images/shapes/shape2.png" alt="" class="shape two animation-scalation" asp-append-version="true" />
+    <img src="~/assets/images/shapes/shape3.png" alt="" class="shape three animation-walking" asp-append-version="true" />
+    <img src="~/assets/images/shapes/shape4.png" alt="" class="shape four animation-scalation" asp-append-version="true" />
+    <img src="~/assets/images/shapes/shape5.png" alt="" class="shape five animation-walking" asp-append-version="true" />
+
+    <div class="container">
+        <div class="row gy-5 align-items-center">
+            <div class="col-xl-6">
+                <div class="banner-content pe-md-4">
+                    <div class="flex-align gap-8 mb-16" data-aos="fade-down">
+                        <span class="w-8 h-8 bg-main-600 rounded-circle"></span>
+                        <h5 class="text-main-600 mb-0">Ваше будущее — ваш успех</h5>
+                    </div>
+
+                    <h1 class="display2 mb-24">
+                        Найдите <span class="text-main-two-600">идеальный</span> курс,
+                        развивайте <span class="text-main-600">навыки</span>
+                    </h1>
+                    <p class="text-neutral-500 text-line-2">
+                        Добро пожаловать в EduAll — здесь обучение не знает границ: современные курсы,
+                        опытные наставники и удобный формат для вашего роста.
+                    </p>
+
+                    <div class="buttons-wrapper flex-align flex-wrap gap-24 mt-40">
+                        <a asp-page="/Course/Grid" class="btn btn-main rounded-pill flex-align gap-8">
+                            Смотреть курсы <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
+                        </a>
+                        <a asp-page="/About" class="btn btn-outline-main rounded-pill flex-align gap-8">
+                            О нас <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-6">
+                <div class="banner-thumb position-relative">
+                    <img src="~/assets/images/thumbs/banner-img.png"
+                         alt="Баннер"
+                         class="banner-thumb__img rounded-12"
+                         asp-append-version="true" />
+
+                    <img src="~/assets/images/shapes/curve-arrow.png" alt="" class="curve-arrow position-absolute" asp-append-version="true" />
+
+                    <div class="banner-box one px-24 py-12 rounded-12 bg-white fw-medium box-shadow-lg d-inline-block">
+                        <span class="text-main-600">36k+</span> обучающихся студентов
+                        <div class="enrolled-students mt-12">
+                            <img src="~/assets/images/thumbs/enroll-student-img1.png" alt="" class="w-48 h-48 rounded-circle object-fit-cover" asp-append-version="true" />
+                            <!-- ... -->
+                        </div>
+                    </div>
+
+                    <div class="banner-box two px-24 py-12 rounded-12 bg-white fw-medium box-shadow-lg flex-align d-inline-flex gap-16">
+                        <span class="banner-box__icon flex-shrink-0 w-48 h-48 bg-purple-400 text-white text-2xl flex-center rounded-circle"><i class="ph ph-watch"></i></span>
+                        <div>
+                            <h6 class="mb-4">Скидка 20%</h6>
+                            <span>на все курсы</span>
+                        </div>
+                    </div>
+
+                    <div class="banner-box three px-24 py-12 rounded-12 bg-white fw-medium box-shadow-lg flex-align d-inline-flex gap-16">
+                        <span class="banner-box__icon flex-shrink-0 w-48 h-48 bg-main-50 text-main-600 text-2xl flex-center rounded-circle"><i class="ph ph-phone-call"></i></span>
+                        <div>
+                            <span>Онлайн-поддержка</span>
+                            <a href="tel:(704)555-0127" class="mt-8 fw-medium text-xl d-block text-main-600 hover-text-main-500">(704) 555-0127</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Далее подключай секции как partial’ы:
+   @await Html.PartialAsync("_BrandStrip")
+   @await Html.PartialAsync("_FeaturesCarousel")
+   @await Html.PartialAsync("_ExploreCourses")
+   @await Html.PartialAsync("_About")
+   @await Html.PartialAsync("_Instructors")
+*@
+@section Scripts {
+    <script>
+      // Пример инициализации слайдеров/анимаций (замени под свои плагины)
+      window.addEventListener('DOMContentLoaded', () => {
+        if (window.$ && typeof $.fn.slick === 'function') {
+          $('.brand-slider').slick({ slidesToShow: 6, autoplay: true, arrows: false, responsive: [
+            { breakpoint: 1400, settings: { slidesToShow: 5 } },
+            { breakpoint: 1200, settings: { slidesToShow: 4 } },
+            { breakpoint: 992,  settings: { slidesToShow: 3 } },
+            { breakpoint: 576,  settings: { slidesToShow: 2 } }
+          ]});
+          $('.features-slider').slick({ slidesToShow: 4, autoplay: true, arrows: true,
+            prevArrow: '#features-prev', nextArrow: '#features-next',
+            responsive: [
+              { breakpoint: 1200, settings: { slidesToShow: 3 } },
+              { breakpoint: 992,  settings: { slidesToShow: 2 } },
+              { breakpoint: 576,  settings: { slidesToShow: 1 } }
+            ]
+          });
+        }
+        if (window.AOS) AOS.init();
+        if (window.WOW) new WOW().init();
+      });
+    </script>
+}

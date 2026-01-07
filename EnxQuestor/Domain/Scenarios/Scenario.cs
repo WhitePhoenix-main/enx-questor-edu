@@ -7,6 +7,7 @@ namespace Domain.Scenarios;
 
 public sealed class Scenario : Entity<Guid>
 {
+    public Guid? CourseId { get; private set; }
     public string Title { get; private set; } = default!;
     public string Slug { get; private set; } = default!;
     public string Description { get; private set; } = "";
@@ -28,11 +29,13 @@ public sealed class Scenario : Entity<Guid>
         string authorId,
         int difficulty,
         string description = "",
-        string tags = "")
+        string tags = "",
+        Guid? courseId = null)
     {
         var s = new Scenario
         {
             Id = Guid.NewGuid(),
+            CourseId = courseId,
             AuthorId = GuardAuthor(authorId),
             CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = DateTimeOffset.UtcNow,
@@ -66,6 +69,21 @@ public sealed class Scenario : Entity<Guid>
     public void Publish(bool value)
     {
         IsPublished = value;
+        Touch();
+    }
+
+    public void AssignToCourse(Guid courseId)
+    {
+        if (courseId == Guid.Empty)
+            throw new ArgumentException("CourseId is required", nameof(courseId));
+
+        CourseId = courseId;
+        Touch();
+    }
+
+    public void RemoveFromCourse()
+    {
+        CourseId = null;
         Touch();
     }
 
