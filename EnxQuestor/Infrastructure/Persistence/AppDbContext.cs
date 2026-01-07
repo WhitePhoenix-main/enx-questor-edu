@@ -1,16 +1,16 @@
-
 using Domain.Achievements;
 using Domain.Attempts;
 using Domain.Courses;
 using Domain.Scenarios;
 using Domain.Telegram;
-using Microsoft.EntityFrameworkCore;
+using Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;
 public sealed class AppDbContext : DbContext
 {
     public DbSet<Course> Courses => Set<Course>();
+    public DbSet<CourseEnrollment> CourseEnrollments => Set<CourseEnrollment>();
     public DbSet<Scenario> Scenarios => Set<Scenario>();
     public DbSet<ScenarioStep> ScenarioSteps => Set<ScenarioStep>();
     public DbSet<Attempt> Attempts => Set<Attempt>();
@@ -19,6 +19,7 @@ public sealed class AppDbContext : DbContext
     public DbSet<Domain.Achievements.UserAchievement> UserAchievements => Set<Domain.Achievements.UserAchievement>();
     public DbSet<TelegramLink> TelegramLinks => Set<TelegramLink>();
     public DbSet<BotUpdateLog> BotUpdateLogs => Set<BotUpdateLog>();
+    public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -35,6 +36,30 @@ public sealed class AppDbContext : DbContext
             e.Property(x => x.Description).HasMaxLength(4000);
             e.Property(x => x.CoverImageUrl).HasMaxLength(500);
             e.Property(x => x.AuthorId).HasMaxLength(128).IsRequired();
+        });
+
+        base.OnModelCreating(b);
+
+        b.Entity<UserProfile>(e =>
+        {
+            e.ToTable("UserProfiles");
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.AvatarUrl).HasMaxLength(500);
+            e.Property(x => x.Bio).HasMaxLength(2000);
+        });
+    
+        b.Entity<CourseEnrollment>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.CourseId);
+            e.HasIndex(x => x.UserId);
+            e.HasIndex(x => new { x.CourseId, x.UserId }).IsUnique();
+
+            e.Property(x => x.UserId).HasMaxLength(128).IsRequired();
+            e.Property(x => x.EnrolledAt).IsRequired();
+
+            e.HasOne<Course>().WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<Scenario>(e =>
