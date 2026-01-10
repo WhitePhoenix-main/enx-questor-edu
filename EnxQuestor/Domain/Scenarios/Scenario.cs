@@ -8,6 +8,28 @@ namespace Domain.Scenarios;
 public sealed class Scenario : Entity<Guid>
 {
     public Guid? CourseId { get; private set; }
+
+    /// <summary>
+    /// Порядок сценария в курсе (этап). Используется для последовательного открытия.
+    /// null — сценарий не участвует в порядковой логике курса.
+    /// </summary>
+    public int? CourseOrder { get; private set; }
+
+    /// <summary>
+    /// Вариант сценария: основной (Primary) или упрощённый (Easier).
+    /// </summary>
+    public ScenarioVariantKind VariantKind { get; private set; } = ScenarioVariantKind.Primary;
+
+    /// <summary>
+    /// Для Easier-варианта указывает на основной сценарий (Primary).
+    /// </summary>
+    public Guid? VariantOfScenarioId { get; private set; }
+
+    /// <summary>
+    /// Порог прохождения сценария в процентах от максимального балла (1..100).
+    /// </summary>
+    public int PassThresholdPercent { get; private set; } = 80;
+
     public string Title { get; private set; } = default!;
     public string Slug { get; private set; } = default!;
     public string Description { get; private set; } = "";
@@ -36,6 +58,10 @@ public sealed class Scenario : Entity<Guid>
         {
             Id = Guid.NewGuid(),
             CourseId = courseId,
+            CourseOrder = null,
+            VariantKind = ScenarioVariantKind.Primary,
+            VariantOfScenarioId = null,
+            PassThresholdPercent = 80,
             AuthorId = GuardAuthor(authorId),
             CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = DateTimeOffset.UtcNow,
@@ -73,17 +99,55 @@ public sealed class Scenario : Entity<Guid>
     }
 
     public void AssignToCourse(Guid courseId)
+        => AssignToCourse(courseId, courseOrder: null);
+
+    public void AssignToCourse(Guid courseId, int? courseOrder)
     {
         if (courseId == Guid.Empty)
             throw new ArgumentException("CourseId is required", nameof(courseId));
 
         CourseId = courseId;
+        CourseOrder = courseOrder;
         Touch();
     }
 
     public void RemoveFromCourse()
     {
         CourseId = null;
+        CourseOrder = null;
+        Touch();
+    }
+
+    public void SetCourseOrder(int? courseOrder)
+    {
+        if (courseOrder is not null && courseOrder < 1)
+            throw new ArgumentOutOfRangeException(nameof(courseOrder), "CourseOrder must be >= 1.");
+        CourseOrder = courseOrder;
+        Touch();
+    }
+
+    public void SetVariantPrimary()
+    {
+        VariantKind = ScenarioVariantKind.Primary;
+        VariantOfScenarioId = null;
+        Touch();
+    }
+
+    public void SetVariantEasierOf(Guid primaryScenarioId)
+    {
+        if (primaryScenarioId == Guid.Empty)
+            throw new ArgumentException("Primary scenario id is required", nameof(primaryScenarioId));
+
+        VariantKind = ScenarioVariantKind.Easier;
+        VariantOfScenarioId = primaryScenarioId;
+        Touch();
+    }
+
+    public void SetPassThresholdPercent(int percent)
+    {
+        if (percent < 1 || percent > 100)
+            throw new ArgumentOutOfRangeException(nameof(percent), "PassThresholdPercent must be 1..100.");
+        PassThresholdPercent = percent;
         Touch();
     }
 

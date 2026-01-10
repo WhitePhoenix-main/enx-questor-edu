@@ -411,6 +411,14 @@
 <!-- ============================== Course Details Section Start ============================== -->
 <section class="course-details py-120">
     <div class="container">
+        @if (TempData["EnrollSuccess"] is string okMsg)
+        {
+            <div class="alert alert-success rounded-12 mb-24">@okMsg</div>
+        }
+        @if (TempData["EnrollError"] is string errMsg)
+        {
+            <div class="alert alert-danger rounded-12 mb-24">@errMsg</div>
+        }
         <div class="row gy-4">
             <div class="col-xl-8">
                 <!-- Details Content Start -->
@@ -1407,8 +1415,24 @@
                             </div>
                             <span class="text-lg fw-medium text-neutral-700">Denial Lie</span>
                         </div>
-                        <a href="contact.html" class="btn btn-main rounded-pill flex-center gap-8 mt-40">
-                            See All Reviews
+                        @if (Model.IsEnrolled)
+                        {
+                            <div class="alert alert-success rounded-12 mt-32 mb-0">
+                                Вы уже записаны на этот курс.
+                            </div>
+                        }
+                        else
+                        {
+                            <form method="post" asp-page-handler="Enroll" asp-route-id="@Model.course!.Id" class="mt-40">
+                                <button type="submit" class="btn btn-main rounded-pill flex-center gap-8 w-100">
+                                    Записаться на курс
+                                    <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
+                                </button>
+                            </form>
+                        }
+
+                        <a href="contact.html" class="btn btn-outline-main rounded-pill flex-center gap-8 mt-16">
+                            Задать вопрос
                             <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
                         </a>
                         <div class="mt-24 flex-center gap-24">

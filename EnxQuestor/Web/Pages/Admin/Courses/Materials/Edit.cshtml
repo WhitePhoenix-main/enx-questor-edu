@@ -1,0 +1,78 @@
+@page "{courseId:guid}/{id:guid}"
+@model Web.Pages.Admin.Courses.Materials.EditModel
+@{
+    ViewData["Title"] = "Изменить материал";
+    Layout = "_LayoutTemplate";
+}
+
+<section class="py-120">
+    <div class="container">
+        <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-20">
+                <div>
+                    <h3 class="mb-6 text-neutral-500">Изменить материал</h3>
+                    <p class="mb-0 text-neutral-500"><b>@Model.CourseTitle</b></p>
+                </div>
+                <a class="btn btn-outline-main rounded-pill" asp-page="Index" asp-route-courseId="@Model.CourseId">Назад</a>
+            </div>
+
+            <form method="post" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label text-neutral-500" asp-for="Input.SortOrder"></label>
+                    <input class="form-control" asp-for="Input.SortOrder" />
+                    <span class="text-danger" asp-validation-for="Input.SortOrder"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label text-neutral-500" asp-for="Input.Kind"></label>
+                    <select class="form-select" asp-for="Input.Kind" asp-items="Html.GetEnumSelectList<Domain.Courses.CourseMaterialKind>()"></select>
+                    <span class="text-danger" asp-validation-for="Input.Kind"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label text-neutral-500" asp-for="Input.Title"></label>
+                    <input class="form-control" asp-for="Input.Title" />
+                    <span class="text-danger" asp-validation-for="Input.Title"></span>
+                </div>
+
+                <div class="col-md-8">
+                    <label class="form-label text-neutral-500" asp-for="Input.Url"></label>
+                    <input class="form-control" asp-for="Input.Url" placeholder="https://..." />
+                    <span class="text-danger" asp-validation-for="Input.Url"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label text-neutral-500" asp-for="Input.DurationMinutes"></label>
+                    <input class="form-control" asp-for="Input.DurationMinutes" />
+                    <span class="text-danger" asp-validation-for="Input.DurationMinutes"></span>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label text-neutral-500" asp-for="Input.Content"></label>
+                    <textarea class="form-control" asp-for="Input.Content" rows="8" placeholder="Текст/markdown для статьи (опционально)"></textarea>
+                    <span class="text-danger" asp-validation-for="Input.Content"></span>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" asp-for="Input.IsPublished" />
+                        <label class="form-check-label text-neutral-500" asp-for="Input.IsPublished"></label>
+                    </div>
+                </div>
+
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-main rounded-pill" type="submit">Сохранить</button>
+                    <a class="btn btn-outline-main rounded-pill" asp-page="Index" asp-route-courseId="@Model.CourseId">Отмена</a>
+                </div>
+
+                <div class="col-12">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

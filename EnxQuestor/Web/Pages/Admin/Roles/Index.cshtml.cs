@@ -7,7 +7,7 @@ using Web.Identity;
 
 namespace Web.Pages.Admin.Roles;
 
-[Authorize(Roles="Admin")]
+/*[Authorize(Roles="Admin")]*/
 public class IndexModel : PageModel
 {
     private readonly RoleManager<ApplicationRole> _roleMgr;

@@ -1,0 +1,64 @@
+@page "{id:guid}"
+@model Web.Pages.Courses.CertificateModel
+
+@{
+    ViewData["Title"] = "ENXQuestor — Сертификат";
+    Layout = "_LayoutTemplate";
+}
+
+<section class="py-120">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+                    <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-24">
+                        <div>
+                            <h3 class="mb-6 text-neutral-500">Сертификат о завершении курса</h3>
+                            <div class="text-neutral-500">@Model.CourseTitle</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-outline-main rounded-pill" href="@Url.Page("/Courses/CourseRoom", new { id = Model.CourseId.ToString() })">В кабинет курса</a>
+                            <button class="btn btn-main rounded-pill" type="button" onclick="window.print()">Печать / PDF</button>
+                        </div>
+                    </div>
+
+                    <div class="border border-neutral-30 rounded-16 p-32" style="background: rgba(255,255,255,.02)">
+                        <div class="text-center">
+                            <div class="text-neutral-500" style="letter-spacing:.2em; text-transform: uppercase;">Certificate</div>
+                            <h2 class="text-neutral-500 mt-12 mb-8">@Model.DisplayName</h2>
+                            <div class="text-neutral-500">успешно завершил(а) курс</div>
+                            <h4 class="text-neutral-500 mt-16">@Model.CourseTitle</h4>
+
+                            <div class="row justify-content-center mt-32">
+                                <div class="col-md-8">
+                                    <div class="d-flex flex-wrap justify-content-between gap-3">
+                                        <div class="text-start text-neutral-500">
+                                            <div><small>Номер сертификата</small></div>
+                                            <div class="fw-semibold">@Model.CertificateNumber</div>
+                                        </div>
+                                        <div class="text-end text-neutral-500">
+                                            <div><small>Дата выдачи</small></div>
+                                            <div class="fw-semibold">@Model.IssuedAtText</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-32 text-neutral-500">
+                                <small>Это заглушка сертификата. Позже можно добавить генерацию PDF, подписи и печати.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+@@media print {
+    header, footer, nav, .btn { display: none !important; }
+    .py-120 { padding: 0 !important; }
+    body { background: #fff !important; }
+}
+</style>

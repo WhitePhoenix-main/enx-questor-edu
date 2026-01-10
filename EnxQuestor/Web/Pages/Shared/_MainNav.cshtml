@@ -194,7 +194,25 @@
                 </form>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <p>Вход выполнен</p>
+                    <a asp-page="/MyCourses"
+                       class="info-action w-52 h-52 bg-main-25 hover-bg-main-600 border border-neutral-30 rounded-circle flex-center text-2xl text-neutral-500 hover-text-white hover-border-main-600"
+                       title="Мои курсы">
+                        <i class="ph ph-books"></i>
+                    </a>
+
+                    <a asp-page="/Profile"
+                       class="info-action w-52 h-52 bg-main-25 hover-bg-main-600 border border-neutral-30 rounded-circle flex-center text-2xl text-neutral-500 hover-text-white hover-border-main-600"
+                       title="Личный кабинет">
+                        <i class="ph ph-user-circle"></i>
+                    </a>
+
+                    <form method="post" asp-area="Identity" asp-page="/Account/Logout" class="d-inline">
+                        <button type="submit"
+                                class="info-action w-52 h-52 bg-main-25 hover-bg-danger border border-neutral-30 rounded-circle flex-center text-2xl text-neutral-500 hover-text-white"
+                                title="Выйти">
+                            <i class="ph ph-sign-out"></i>
+                        </button>
+                    </form>
                 }
                 else
                 {

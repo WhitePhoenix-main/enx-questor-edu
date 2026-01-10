@@ -1,0 +1,62 @@
+@page "{id:guid}"
+@model Web.Pages.Admin.Courses.DetailsModel
+@{
+    ViewData["Title"] = "Курс";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="mb-0">@Model.Course.Title</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-page="Edit" asp-route-id="@Model.Course.Id">Изменить</a>
+        <a class="btn btn-outline-secondary" asp-page="/Admin/Courses/Materials/Index" asp-route-courseId="@Model.Course.Id">Материалы</a>
+        <a class="btn btn-outline-secondary" asp-page="Index">К списку</a>
+    </div>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-2">Slug</dt>
+    <dd class="col-sm-10"><code>@Model.Course.Slug</code></dd>
+
+    <dt class="col-sm-2">Опубликован</dt>
+    <dd class="col-sm-10">@(Model.Course.IsPublished ? "Да" : "Нет")</dd>
+
+    <dt class="col-sm-2">Теги</dt>
+    <dd class="col-sm-10">@Model.Course.Tags</dd>
+
+    <dt class="col-sm-2">Обложка</dt>
+    <dd class="col-sm-10">@(string.IsNullOrWhiteSpace(Model.Course.CoverImageUrl) ? "—" : Model.Course.CoverImageUrl)</dd>
+
+    <dt class="col-sm-2">Описание</dt>
+    <dd class="col-sm-10">@Model.Course.Description</dd>
+</dl>
+
+<h5 class="mt-4">Сценарии в курсе (@Model.Scenarios.Count)</h5>
+
+@if (Model.Scenarios.Count == 0)
+{
+    <p class="text-muted">Сценарии пока не назначены.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Название</th>
+            <th>Slug</th>
+            <th>Опубликован</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var s in Model.Scenarios)
+        {
+            <tr>
+                <td>
+                    <a asp-page="/Scenarios/Details" asp-route-id="@s.Id">@s.Title</a>
+                </td>
+                <td><code>@s.Slug</code></td>
+                <td>@(s.IsPublished ? "Да" : "Нет")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

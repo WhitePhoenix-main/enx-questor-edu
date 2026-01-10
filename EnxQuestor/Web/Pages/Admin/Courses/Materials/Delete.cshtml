@@ -1,0 +1,34 @@
+@page "{courseId:guid}/{id:guid}"
+@model Web.Pages.Admin.Courses.Materials.DeleteModel
+@{
+    ViewData["Title"] = "Удалить материал";
+    Layout = "_LayoutTemplate";
+}
+
+<section class="py-120">
+    <div class="container">
+        <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-20">
+                <div>
+                    <h3 class="mb-6 text-neutral-500">Удалить материал</h3>
+                    <p class="mb-0 text-neutral-500"><b>@Model.CourseTitle</b></p>
+                </div>
+                <a class="btn btn-outline-main rounded-pill" asp-page="Index" asp-route-courseId="@Model.CourseId">Назад</a>
+            </div>
+
+            <div class="bg-white rounded-16 p-24 border border-neutral-30">
+                <p class="text-neutral-500 mb-12">Вы уверены, что хотите удалить материал?</p>
+                <div class="fw-semibold text-neutral-500 mb-6">@Model.Title</div>
+                @if (!string.IsNullOrWhiteSpace(Model.Url))
+                {
+                    <div class="text-neutral-500"><small>@Model.Url</small></div>
+                }
+            </div>
+
+            <form method="post" class="mt-20 d-flex gap-2">
+                <button class="btn btn-danger rounded-pill" type="submit">Удалить</button>
+                <a class="btn btn-outline-main rounded-pill" asp-page="Index" asp-route-courseId="@Model.CourseId">Отмена</a>
+            </form>
+        </div>
+    </div>
+</section>

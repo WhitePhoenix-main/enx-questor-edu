@@ -1,0 +1,202 @@
+@page "{courseId:guid}"
+@model Web.Pages.Admin.Courses.Materials.IndexModel
+@{
+    ViewData["Title"] = "Материалы курса";
+    Layout = "_LayoutTemplate";
+}
+
+<section class="py-120">
+    <div class="container">
+        <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-20">
+                <div>
+                    <h3 class="mb-6 text-neutral-500">Материалы курса</h3>
+                    <p class="mb-0 text-neutral-500">
+                        <b>@Model.CourseTitle</b>
+                        <span class="text-neutral-400">— управление блоком «Материалы» в кабинете курса</span>
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-main rounded-pill" asp-page="/Admin/Courses/Edit" asp-route-id="@Model.CourseId">К курсу</a>
+                    <a class="btn btn-main rounded-pill" asp-page="Create" asp-route-courseId="@Model.CourseId">Добавить материал</a>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-20">
+                <form method="post" asp-page-handler="Normalize" class="d-inline">
+                    <input type="hidden" name="courseId" value="@Model.CourseId" />
+                    <button class="btn btn-outline-main rounded-pill" type="submit">Нормализовать порядок</button>
+                </form>
+
+                <form id="reorderForm" method="post" asp-page-handler="Reorder" class="d-inline">
+                    <input type="hidden" name="courseId" value="@Model.CourseId" />
+                    <input type="hidden" id="orderedIds" name="orderedIds" value="" />
+                    <button id="saveOrderBtn" class="btn btn-main rounded-pill" type="submit" disabled>Сохранить порядок</button>
+                </form>
+
+                <div class="ms-auto text-neutral-400 d-flex align-items-center gap-2">
+                    <i class="ph ph-hand-grabbing"></i>
+                    <span>Перетащите строки мышью и нажмите «Сохранить порядок»</span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th class="text-neutral-500 text-center" style="width:1%"></th>
+                        <th class="text-neutral-500 text-center" style="width:1%">#</th>
+                        <th class="text-neutral-500">Тип</th>
+                        <th class="text-neutral-500">Название</th>
+                        <th class="text-neutral-500">Ссылка</th>
+                        <th class="text-neutral-500 text-center">Длит.</th>
+                        <th class="text-neutral-500 text-center">Публ.</th>
+                        <th class="text-neutral-500">Обновлён</th>
+                        <th class="text-end" style="width:1%"></th>
+                    </tr>
+                    </thead>
+                    <tbody id="materialsBody">
+                    @if (Model.Items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="9" class="text-neutral-500">
+                                Материалов пока нет. Нажмите «Добавить материал».
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        for (var i = 0; i < Model.Items.Count; i++)
+                        {
+                            var m = Model.Items[i];
+                            <tr data-id="@m.Id">
+                                <td class="text-center">
+                                    <span class="drag-handle d-inline-flex align-items-center justify-content-center rounded-8 border border-neutral-30 bg-white" style="width:34px;height:34px;cursor:grab" title="Перетащить">
+                                        <i class="ph ph-dots-six-vertical"></i>
+                                    </span>
+                                </td>
+                                <td class="text-neutral-500 text-center" data-order-cell>@m.SortOrder</td>
+                                <td>
+                                    <span class="badge bg-info rounded-pill">@m.Kind</span>
+                                </td>
+                                <td class="text-neutral-500">
+                                    <div class="fw-semibold">@m.Title</div>
+                                </td>
+                                <td class="text-neutral-500">
+                                    @if (!string.IsNullOrWhiteSpace(m.Url))
+                                    {
+                                        <a class="text-main-600" href="@m.Url" target="_blank">Открыть</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-neutral-400">—</span>
+                                    }
+                                </td>
+                                <td class="text-neutral-500 text-center">@(m.DurationMinutes is null ? "—" : $"{m.DurationMinutes} мин")</td>
+                                <td class="text-neutral-500 text-center">@(m.IsPublished ? "Да" : "Нет")</td>
+                                <td class="text-neutral-500">@m.UpdatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                <td class="text-end">
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <form method="post" asp-page-handler="Move" class="d-inline">
+                                            <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                            <input type="hidden" name="id" value="@m.Id" />
+                                            <input type="hidden" name="dir" value="up" />
+                                            <button class="btn btn-sm btn-outline-main rounded-pill" type="submit" title="Вверх" @(i == 0 ? "disabled" : null)>
+                                                <i class="ph ph-arrow-up"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-page-handler="Move" class="d-inline">
+                                            <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                            <input type="hidden" name="id" value="@m.Id" />
+                                            <input type="hidden" name="dir" value="down" />
+                                            <button class="btn btn-sm btn-outline-main rounded-pill" type="submit" title="Вниз" @(i == Model.Items.Count - 1 ? "disabled" : null)>
+                                                <i class="ph ph-arrow-down"></i>
+                                            </button>
+                                        </form>
+
+                                        <a class="btn btn-sm btn-outline-main rounded-pill" asp-page="Edit" asp-route-courseId="@Model.CourseId" asp-route-id="@m.Id">Изменить</a>
+                                        <a class="btn btn-sm btn-outline-danger rounded-pill" asp-page="Delete" asp-route-courseId="@Model.CourseId" asp-route-id="@m.Id">Удалить</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+@section Scripts
+{
+    <script>
+        (function () {
+            const tbody = document.getElementById('materialsBody');
+            const orderedInput = document.getElementById('orderedIds');
+            const saveBtn = document.getElementById('saveOrderBtn');
+            if (!tbody || !orderedInput || !saveBtn) return;
+
+            let dragged = null;
+
+            function updatePreviewAndPayload() {
+                const rows = Array.from(tbody.querySelectorAll('tr[data-id]'));
+                const ids = [];
+                rows.forEach((r, idx) => {
+                    const cell = r.querySelector('[data-order-cell]');
+                    if (cell) cell.textContent = String(idx + 1);
+                    ids.push(r.getAttribute('data-id'));
+                });
+                orderedInput.value = ids.join(',');
+            }
+
+            function markDirty() {
+                updatePreviewAndPayload();
+                saveBtn.disabled = false;
+            }
+
+            function isHandle(el) {
+                return el && el.closest && el.closest('.drag-handle');
+            }
+
+            tbody.addEventListener('dragstart', function (e) {
+                const tr = e.target && e.target.closest ? e.target.closest('tr[data-id]') : null;
+                if (!tr) return;
+                if (!isHandle(e.target)) {
+                    e.preventDefault();
+                    return;
+                }
+                dragged = tr;
+                tr.classList.add('opacity-50');
+                e.dataTransfer.effectAllowed = 'move';
+            });
+
+            tbody.addEventListener('dragend', function () {
+                if (dragged) dragged.classList.remove('opacity-50');
+                dragged = null;
+            });
+
+            tbody.addEventListener('dragover', function (e) {
+                if (!dragged) return;
+                e.preventDefault();
+                const target = e.target && e.target.closest ? e.target.closest('tr[data-id]') : null;
+                if (!target || target === dragged) return;
+
+                const rect = target.getBoundingClientRect();
+                const next = (e.clientY - rect.top) > (rect.height / 2);
+                tbody.insertBefore(dragged, next ? target.nextSibling : target);
+            });
+
+            tbody.addEventListener('drop', function (e) {
+                if (!dragged) return;
+                e.preventDefault();
+                markDirty();
+            });
+
+            // init
+            Array.from(tbody.querySelectorAll('tr[data-id]')).forEach(r => r.setAttribute('draggable', 'true'));
+            updatePreviewAndPayload();
+        })();
+    </script>
+}

@@ -59,36 +59,12 @@ public sealed class PlayModel : PageModel
 
         if (Attempt is null)
         {
-            // трактуем id как ScenarioId → создаём попытку и уводим на шаг 1
-            var scenario = await _db.Scenarios.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, ct);
-            if (scenario is null) return NotFound();
+            // трактуем id как ScenarioId → создаём попытку через сервис (чтобы не обходить правила)
+            var scenarioExists = await _db.Scenarios.AsNoTracking().AnyAsync(s => s.Id == id, ct);
+            if (!scenarioExists) return NotFound();
 
-            var active = await _db.Attempts.AsNoTracking()
-                .AnyAsync(a => a.UserId == uid && a.ScenarioId == id && a.Status == Domain.Attempts.AttemptStatus.InProgress, ct);
-
-            if (active)
-            {
-                var existing = await _db.Attempts
-                    .Where(a => a.UserId == uid && a.ScenarioId == id && a.Status == Domain.Attempts.AttemptStatus.InProgress)
-                    .Select(a => a.Id)
-                    .FirstAsync(ct);
-
-                return RedirectToPage(new { id = existing, n = 1 });
-            }
-
-            var stepIds = await _db.ScenarioSteps
-                .Where(s => s.ScenarioId == id)
-                .OrderBy(s => s.Order)
-                .Select(s => s.Id)
-                .ToListAsync(ct);
-
-            if (stepIds.Count == 0) return BadRequest("У сценария нет шагов.");
-
-            var attempt = Domain.Attempts.Attempt.Start(id, uid, stepIds);
-            _db.Attempts.Add(attempt);
-            await _db.SaveChangesAsync(ct);
-
-            return RedirectToPage(new { id = attempt.Id, n = 1 });
+            var started = await _svc.StartAsync(uid, new StartAttemptRequest(id), ct);
+            return RedirectToPage(new { id = started.AttemptId, n = 1 });
         }
 
         if (Attempt.Status == Domain.Attempts.AttemptStatus.Completed)

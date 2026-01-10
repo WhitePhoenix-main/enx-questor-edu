@@ -1,0 +1,94 @@
+@page
+@model Web.Pages.MyCoursesModel
+
+@{
+    ViewData["Title"] = "Мои курсы — EnxQuestor";
+    Layout = "Shared/_LayoutTemplate";
+}
+
+<section class="course-list-view py-120">
+    <div class="container">
+        <div class="mb-40">
+            <h3 class="mb-16 text-neutral-500">Мои курсы</h3>
+            <p class="text-neutral-500 mb-0">Ваш прогресс по курсам и последние активности</p>
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+                <h4 class="mb-12">Здесь пока пусто</h4>
+                <p class="text-neutral-500 mb-24">Как только вы начнёте проходить сценарии или запишетесь на курс, они появятся здесь.</p>
+                <a asp-page="/Courses/CoursesIndex" class="btn btn-main rounded-pill flex-center gap-8">
+                    Перейти к курсам
+                    <i class="ph-bold ph-arrow-up-right d-flex text-lg"></i>
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="row gy-4">
+                @foreach (var item in Model.Items)
+                {
+                    var cover = string.IsNullOrWhiteSpace(item.CoverImageUrl)
+                        ? Url.Content("~/assets/images/thumbs/course-img1.png")
+                        : item.CoverImageUrl;
+
+                    <div class="col-12">
+                        <div class="course-item bg-main-25 rounded-16 p-12 h-100 border border-neutral-30 list-view">
+                            <div class="course-item__thumb rounded-12 overflow-hidden position-relative">
+                                <a asp-page="/Courses/Course" asp-route-id="@item.CourseId" class="w-100 h-100">
+                                    <img src="@cover" alt="@item.Title" class="course-item__img rounded-12 cover-img transition-2" />
+                                </a>
+                            </div>
+
+                            <div class="course-item__content flex-grow-1">
+                                <div>
+                                    <h4 class="mb-12">
+                                        <a asp-page="/Courses/Course" asp-route-id="@item.CourseId" class="link text-line-2">@item.Title</a>
+                                    </h4>
+                                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                                    {
+                                        <p class="text-neutral-500 mb-16 text-line-2">@item.Description</p>
+                                    }
+
+                                    <div class="bg-white border border-neutral-30 rounded-16 p-20">
+                                        <div class="flex-between gap-12 flex-wrap mb-12">
+                                            <div class="flex-align gap-8">
+                                                <span class="text-neutral-700 text-2xl d-flex"><i class="ph-bold ph-chart-bar"></i></span>
+                                                <span class="text-neutral-700 text-lg fw-medium">Прогресс: @item.ProgressPercent%</span>
+                                            </div>
+                                            <div class="text-neutral-500">
+                                                @item.CompletedScenarios из @item.TotalScenarios сценариев
+                                            </div>
+                                        </div>
+
+                                        <div class="w-100 bg-main-25 border border-neutral-30 rounded-pill overflow-hidden" style="height: 10px;">
+                                            <div class="bg-main-600 h-100" style="width: @item.ProgressPercent%;"></div>
+                                        </div>
+
+                                        <div class="flex-between gap-8 flex-wrap mt-12">
+                                            <span class="text-neutral-500">Запись: @item.EnrolledAt.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                                            @if (item.LastActivityAt is not null)
+                                            {
+                                                <span class="text-neutral-500">Активность: @item.LastActivityAt.Value.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex-between gap-8 pt-24 border-top border-neutral-50 mt-24 border-dashed border-0">
+                                    <a asp-page="/Courses/Course" asp-route-id="@item.CourseId"
+                                       class="flex-align gap-8 text-main-600 hover-text-decoration-underline transition-1 fw-semibold">
+                                        Открыть курс
+                                        <i class="ph ph-arrow-right"></i>
+                                    </a>
+                                    <a asp-page="/Profile" class="text-neutral-500 hover-text-main-600">Личный кабинет</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,235 @@
+@page
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model Web.Pages.Admin.Scenarios.BulkOrderModel
+
+@{
+    ViewData["Title"] = "Сценарии — массовый порядок";
+    Layout = "_LayoutTemplate";
+}
+
+<section class="py-120">
+    <div class="container">
+        <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-20">
+                <div>
+                    <h3 class="mb-6 text-neutral-500">Массовая расстановка CourseOrder</h3>
+                    <p class="mb-0 text-neutral-500">Быстро задайте порядок этапов для Primary-сценариев в выбранном курсе.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-main rounded-pill" asp-page="Index">К списку</a>
+                </div>
+            </div>
+
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-7">
+                    <label class="form-label text-neutral-500">Курс</label>
+                    <select class="form-select" name="courseId" asp-items="@(new SelectList(Model.Courses, "Id", "Title", Model.CourseId))">
+                        <option value="">— выберите курс —</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-main rounded-pill" type="submit">Показать</button>
+                </div>
+            </form>
+
+            @if (Model.CourseId is not null)
+            {
+                <hr class="my-24" />
+
+                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-12">
+                    <div class="text-neutral-500">
+                        Курс: <b>@Model.CourseTitle</b>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" id="autoRenumber" checked />
+                            <label class="form-check-label text-neutral-500" for="autoRenumber">
+                                Автонумеровать 1..N при перетаскивании
+                            </label>
+                        </div>
+
+                        <button class="btn btn-sm btn-outline-main rounded-pill" id="btnRenumber" type="button">
+                            Пересчитать 1..N
+                        </button>
+
+                        <form method="post" asp-page-handler="Normalize" class="m-0">
+                            <input type="hidden" name="courseId" value="@Model.CourseId" />
+                            <button class="btn btn-outline-main rounded-pill" type="submit">
+                                Нормализовать 1..N
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="text-neutral-500 mb-12">
+                    <small>Перетаскивайте строки за ручку <span class="fw-semibold">⋮⋮</span>, затем нажмите <b>Сохранить</b>.</small>
+                </div>
+
+                @if (Model.WarningText is not null)
+                {
+                    <div class="alert alert-warning">@Model.WarningText</div>
+                }
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                }
+
+                <form method="post" asp-page-handler="Save">
+                    <input type="hidden" name="courseId" value="@Model.CourseId" />
+
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th style="width:48px"></th>
+                                <th class="text-neutral-500">Сценарий</th>
+                                <th style="width:160px" class="text-neutral-500">CourseOrder</th>
+                            </tr>
+                            </thead>
+                            <tbody id="bulkOrderTbody">
+                            @for (var i = 0; i < Model.Items.Count; i++)
+                            {
+                                <tr data-row="1" draggable="true">
+                                    <td class="text-center">
+                                        <span class="drag-handle text-neutral-500" title="Перетащите строку" style="cursor: grab; user-select: none;">⋮⋮</span>
+                                    </td>
+                                    <td>
+                                        <input type="hidden" asp-for="Items[i].ScenarioId" />
+                                        <input type="hidden" asp-for="Items[i].Title" />
+                                        <div class="fw-semibold text-neutral-500">@Model.Items[i].Title</div>
+                                        <div class="text-neutral-500"><small>@Model.Items[i].ScenarioId</small></div>
+                                    </td>
+                                    <td>
+                                        <input class="form-control" asp-for="Items[i].CourseOrder" type="number" min="1" placeholder="(null)" />
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <hr class="my-24" />
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-main rounded-pill" type="submit">Сохранить</button>
+                        <a class="btn btn-outline-main rounded-pill" asp-page="Index" asp-route-courseId="@Model.CourseId">Назад</a>
+                    </div>
+                </form>
+            }
+
+            <div class="mt-24 text-neutral-500">
+                <small>
+                    Подсказка: <b>Easier</b>-варианты не участвуют в CourseOrder — они автоматически наследуют порядок Primary и открываются только после 3 неудачных попыток.
+                </small>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (() => {
+            const tbody = document.getElementById('bulkOrderTbody');
+            if (!tbody) return;
+
+            const autoRenumber = document.getElementById('autoRenumber');
+            const renumberBtn = document.getElementById('btnRenumber');
+            const orderedInput = document.getElementById('orderedScenarioIds');
+            const reorderForm = document.getElementById('reorderForm');
+
+            let draggingRow = null;
+
+            function updateOrderedIds() {
+                if (!orderedInput) return;
+                const rows = Array.from(tbody.querySelectorAll('tr[data-row]'));
+                const ids = rows
+                    .map(tr => tr.querySelector('input[name$=".ScenarioId"]'))
+                    .filter(x => x && x.value)
+                    .map(x => x.value);
+                orderedInput.value = ids.join(',');
+            }
+
+            function renumber(force) {
+                if (!force && autoRenumber && !autoRenumber.checked) {
+                    updateOrderedIds();
+                    return;
+                }
+
+                const rows = Array.from(tbody.querySelectorAll('tr[data-row]'));
+                rows.forEach((tr, idx) => {
+                    const input = tr.querySelector('input[name$=".CourseOrder"]');
+                    if (input) input.value = String(idx + 1);
+                });
+
+                updateOrderedIds();
+            }
+
+            function getDragAfterElement(container, y) {
+                const draggableElements = [...container.querySelectorAll('tr[data-row]:not(.is-dragging)')];
+
+                return draggableElements.reduce((closest, child) => {
+                    const box = child.getBoundingClientRect();
+                    const offset = y - box.top - box.height / 2;
+                    if (offset < 0 && offset > closest.offset) {
+                        return { offset, element: child };
+                    }
+                    return closest;
+                }, { offset: Number.NEGATIVE_INFINITY, element: null }).element;
+            }
+
+            tbody.addEventListener('dragstart', (e) => {
+                const tr = e.target.closest('tr[data-row]');
+                if (!tr) return;
+
+                draggingRow = tr;
+                tr.classList.add('is-dragging');
+                try {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', '');
+                } catch { }
+            });
+
+            tbody.addEventListener('dragend', () => {
+                if (draggingRow) {
+                    draggingRow.classList.remove('is-dragging');
+                    draggingRow = null;
+                }
+            });
+
+            tbody.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (!draggingRow) return;
+
+                const afterElement = getDragAfterElement(tbody, e.clientY);
+                if (afterElement == null) tbody.appendChild(draggingRow);
+                else tbody.insertBefore(draggingRow, afterElement);
+            });
+
+            tbody.addEventListener('drop', (e) => {
+                e.preventDefault();
+                renumber(false);
+            });
+
+            if (renumberBtn) {
+                renumberBtn.addEventListener('click', () => renumber(true));
+            }
+
+            if (reorderForm) {
+                reorderForm.addEventListener('submit', () => updateOrderedIds());
+            }
+
+            // Init hidden order on first load
+            updateOrderedIds();
+        })();
+    </script>
+
+    <style>
+        #bulkOrderTbody tr.is-dragging { opacity: .6; }
+        #bulkOrderTbody .drag-handle { display: inline-block; padding: 6px 8px; border-radius: 10px; }
+        #bulkOrderTbody tr:hover .drag-handle { background: rgba(0,0,0,.05); }
+    </style>
+}

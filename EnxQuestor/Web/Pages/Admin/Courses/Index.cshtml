@@ -1,0 +1,63 @@
+@page
+@using Microsoft.AspNetCore.Authorization
+@model Web.Pages.Admin.Courses.IndexModel
+@{
+    ViewData["Title"] = "Курсы";
+}
+
+<h1>Курсы</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-6 col-md-4">
+        <label class="form-label" asp-for="Q"></label>
+        <input class="form-control" type="text" name="q" value="@Model.Q" placeholder="Название, описание, теги" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary" type="submit">Найти</button>
+        <a class="btn btn-outline-secondary" asp-page="Index">Сбросить</a>
+    </div>
+    <div class="col-auto ms-auto">
+        @if (Model.CanCreate)
+        {
+            <a class="btn btn-primary" asp-page="Create">Создать курс</a>
+        }
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th>Название</th>
+        <th>Slug</th>
+        <th>Опубликован</th>
+        <th class="text-end">Сценариев</th>
+        <th class="text-end" style="width: 1%"></th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model.Items)
+    {
+        <tr>
+            <td>
+                <a asp-page="Details" asp-route-id="@c.Id">@c.Title</a>
+            </td>
+            <td><code>@c.Slug</code></td>
+            <td>@(c.IsPublished ? "Да" : "Нет")</td>
+            <td class="text-end">@c.ScenariosCount</td>
+            <td class="text-end">
+                <div class="d-flex gap-2 justify-content-end">
+                    <a class="btn btn-sm btn-outline-secondary" asp-page="/Admin/Courses/Materials/Index" asp-route-courseId="@c.Id">Материалы</a>
+                    @if (Model.CanUpdate)
+                    {
+                        <a class="btn btn-sm btn-outline-primary" asp-page="Edit" asp-route-id="@c.Id">Изменить</a>
+                    }
+                    @if (Model.CanDelete)
+                    {
+                        <a class="btn btn-sm btn-outline-danger" asp-page="Delete" asp-route-id="@c.Id">Удалить</a>
+                    }
+                </div>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -9,11 +9,11 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Infrastructure.Infrastructure.Persistence.Migrations
+namespace Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260105171957_UpdateFieldsInCourses")]
-    partial class UpdateFieldsInCourses
+    [Migration("20260107172307_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -219,6 +219,38 @@ namespace Infrastructure.Infrastructure.Persistence.Migrations
                     b.ToTable("Courses", "public");
                 });
 
+            modelBuilder.Entity("Domain.Courses.CourseEnrollment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("EnrolledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LastActivityAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("CourseId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("CourseEnrollments", "public");
+                });
+
             modelBuilder.Entity("Domain.Scenarios.Scenario", b =>
                 {
                     b.Property<Guid>("Id")
@@ -372,6 +404,31 @@ namespace Infrastructure.Infrastructure.Persistence.Migrations
                     b.ToTable("TelegramLinks", "public");
                 });
 
+            modelBuilder.Entity("Domain.Users.UserProfile", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserProfiles", "public");
+                });
+
             modelBuilder.Entity("Domain.Attempts.AttemptStep", b =>
                 {
                     b.HasOne("Domain.Attempts.Attempt", null)
@@ -383,6 +440,15 @@ namespace Infrastructure.Infrastructure.Persistence.Migrations
                     b.HasOne("Domain.Attempts.Attempt", null)
                         .WithMany("Steps")
                         .HasForeignKey("AttemptId1");
+                });
+
+            modelBuilder.Entity("Domain.Courses.CourseEnrollment", b =>
+                {
+                    b.HasOne("Domain.Courses.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain.Scenarios.Scenario", b =>

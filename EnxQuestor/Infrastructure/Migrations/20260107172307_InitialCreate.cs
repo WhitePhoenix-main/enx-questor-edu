@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Infrastructure.Infrastructure.Persistence.Migrations
+namespace Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AppInit : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -67,7 +67,7 @@ namespace Infrastructure.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Scenarios",
+                name: "Courses",
                 schema: "public",
                 columns: table => new
                 {
@@ -76,15 +76,19 @@ namespace Infrastructure.Infrastructure.Persistence.Migrations
                     Slug = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     Description = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
                     Tags = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
-                    Difficulty = table.Column<int>(type: "integer", nullable: false),
+                    CoverImageUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    Category = table.Column<string>(type: "text", nullable: true),
+                    Price = table.Column<int>(type: "integer", nullable: false),
+                    Rating = table.Column<int>(type: "integer", nullable: false),
+                    Level = table.Column<int>(type: "integer", nullable: false),
                     IsPublished = table.Column<bool>(type: "boolean", nullable: false),
-                    AuthorId = table.Column<string>(type: "text", nullable: false),
+                    AuthorId = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Scenarios", x => x.Id);
+                    table.PrimaryKey("PK_Courses", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -119,6 +123,22 @@ namespace Infrastructure.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "UserProfiles",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "text", nullable: false),
+                    AvatarUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    Bio = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserProfiles", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AttemptSteps",
                 schema: "public",
                 columns: table => new
@@ -149,6 +169,58 @@ namespace Infrastructure.Infrastructure.Persistence.Migrations
                         principalSchema: "public",
                         principalTable: "Attempts",
                         principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CourseEnrollments",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    CourseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
+                    EnrolledAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    LastActivityAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CourseEnrollments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_CourseEnrollments_Courses_CourseId",
+                        column: x => x.CourseId,
+                        principalSchema: "public",
+                        principalTable: "Courses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Scenarios",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    CourseId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Title = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Slug = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Description = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
+                    Tags = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Difficulty = table.Column<int>(type: "integer", nullable: false),
+                    IsPublished = table.Column<bool>(type: "boolean", nullable: false),
+                    AuthorId = table.Column<string>(type: "text", nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Scenarios", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Scenarios_Courses_CourseId",
+                        column: x => x.CourseId,
+                        principalSchema: "public",
+                        principalTable: "Courses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -210,6 +282,38 @@ namespace Infrastructure.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_CourseEnrollments_CourseId",
+                schema: "public",
+                table: "CourseEnrollments",
+                column: "CourseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CourseEnrollments_CourseId_UserId",
+                schema: "public",
+                table: "CourseEnrollments",
+                columns: new[] { "CourseId", "UserId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CourseEnrollments_UserId",
+                schema: "public",
+                table: "CourseEnrollments",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Courses_Slug",
+                schema: "public",
+                table: "Courses",
+                column: "Slug",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Scenarios_CourseId",
+                schema: "public",
+                table: "Scenarios",
+                column: "CourseId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Scenarios_Slug",
                 schema: "public",
                 table: "Scenarios",
@@ -259,6 +363,10 @@ namespace Infrastructure.Infrastructure.Persistence.Migrations
                 schema: "public");
 
             migrationBuilder.DropTable(
+                name: "CourseEnrollments",
+                schema: "public");
+
+            migrationBuilder.DropTable(
                 name: "ScenarioSteps",
                 schema: "public");
 
@@ -271,11 +379,19 @@ namespace Infrastructure.Infrastructure.Persistence.Migrations
                 schema: "public");
 
             migrationBuilder.DropTable(
+                name: "UserProfiles",
+                schema: "public");
+
+            migrationBuilder.DropTable(
                 name: "Attempts",
                 schema: "public");
 
             migrationBuilder.DropTable(
                 name: "Scenarios",
+                schema: "public");
+
+            migrationBuilder.DropTable(
+                name: "Courses",
                 schema: "public");
         }
     }

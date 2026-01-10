@@ -1,0 +1,24 @@
+@page "{id:guid}"
+@attribute [Authorize(Policy = Web.Authorization.CrudPolicies.Delete)]
+@using Microsoft.AspNetCore.Authorization
+@model Web.Pages.Admin.Courses.DeleteModel
+@{
+    ViewData["Title"] = "Удалить курс";
+}
+
+<h1>Удалить курс</h1>
+
+<div class="alert alert-warning">
+    Вы действительно хотите удалить курс <strong>@Model.Course.Title</strong>?
+    <div class="text-muted mt-2">
+        Все сценарии будут <strong>отвязаны</strong> (CourseId станет null).
+    </div>
+</div>
+
+<form method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Удалить</button>
+        <a asp-page="Index" class="btn btn-link">Отмена</a>
+    </div>
+</form>
