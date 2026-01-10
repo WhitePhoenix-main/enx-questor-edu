@@ -46,6 +46,7 @@
             <td class="text-end">@c.ScenariosCount</td>
             <td class="text-end">
                 <div class="d-flex gap-2 justify-content-end">
+                    <a class="btn btn-sm btn-outline-secondary" asp-page="/Admin/Courses/Materials/Index" asp-route-courseId="@c.Id">Материалы</a>
                     @if (Model.CanUpdate)
                     {
                         <a class="btn btn-sm btn-outline-primary" asp-page="Edit" asp-route-id="@c.Id">Изменить</a>

@@ -60,8 +60,8 @@ public class IndexModel : PageModel
             ))
             .ToListAsync();
 
-        CanCreate = (await _auth.AuthorizeAsync(User, null, CrudPolicies.Create)).Succeeded;
+        /*CanCreate = (await _auth.AuthorizeAsync(User, null, CrudPolicies.Create)).Succeeded;
         CanUpdate = (await _auth.AuthorizeAsync(User, null, CrudPolicies.Update)).Succeeded;
-        CanDelete = (await _auth.AuthorizeAsync(User, null, CrudPolicies.Delete)).Succeeded;
+        CanDelete = (await _auth.AuthorizeAsync(User, null, CrudPolicies.Delete)).Succeeded;*/
     }
 }

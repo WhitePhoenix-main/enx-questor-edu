@@ -1,0 +1,97 @@
+@page "{id:guid}"
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model Web.Pages.Admin.Scenarios.SetupModel
+@{
+    ViewData["Title"] = "Сценарий — порядок и вариант";
+    Layout = "_LayoutTemplate";
+}
+
+<section class="py-120">
+    <div class="container">
+        <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-20">
+                <div>
+                    <h3 class="mb-6 text-neutral-500">Настройка сценария</h3>
+                    <p class="mb-0 text-neutral-500">@Model.ScenarioTitle</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-main rounded-pill" asp-page="Index" asp-route-courseId="@Model.Input.CourseId">К списку</a>
+                    <a class="btn btn-outline-main rounded-pill" asp-page="BulkOrder" asp-route-courseId="@Model.Input.CourseId">Массовый порядок</a>
+                </div>
+            </div>
+
+            <form method="post" class="border border-neutral-30 rounded-16 p-24" style="background: rgba(255,255,255,.02)">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-neutral-500" asp-for="Input.CourseId"></label>
+                        <select class="form-select" asp-for="Input.CourseId" asp-items="@(new SelectList(Model.Courses, "Id", "Title", Model.Input.CourseId))">
+                            <option value="">— не привязывать к курсу —</option>
+                        </select>
+                        <div class="form-text">Если курс не выбран, порядок будет сброшен, а сценарий станет вне курса.</div>
+                        <span class="text-danger" asp-validation-for="Input.CourseId"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-neutral-500" asp-for="Input.CourseOrder"></label>
+                        <input class="form-control" asp-for="Input.CourseOrder" type="number" min="1" />
+                        <div class="form-text">Этап курса. Открывается только после прохождения предыдущего этапа.</div>
+                        <span class="text-danger" asp-validation-for="Input.CourseOrder"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-neutral-500" asp-for="Input.VariantKind"></label>
+                        <select class="form-select" asp-for="Input.VariantKind">
+                            <option value="Primary">Primary (основной)</option>
+                            <option value="Easier">Easier (упрощённый)</option>
+                        </select>
+                        <div class="form-text">Easier нельзя проходить напрямую — он откроется после 3 неудачных попыток Primary.</div>
+                        <span class="text-danger" asp-validation-for="Input.VariantKind"></span>
+                    </div>
+
+                    <div class="col-md-6" id="variantOfBlock">
+                        <label class="form-label text-neutral-500" asp-for="Input.VariantOfScenarioId"></label>
+                        <select class="form-select" asp-for="Input.VariantOfScenarioId" asp-items="@(new SelectList(Model.PrimaryOptions, "Id", "Title", Model.Input.VariantOfScenarioId))">
+                            <option value="">— выберите Primary —</option>
+                        </select>
+                        <div class="form-text">
+                            При выборе Primary — <b>CourseId</b> и <b>CourseOrder</b> будут взяты из него автоматически.
+                        </div>
+                        <span class="text-danger" asp-validation-for="Input.VariantOfScenarioId"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-neutral-500" asp-for="Input.PassThresholdPercent"></label>
+                        <input class="form-control" asp-for="Input.PassThresholdPercent" type="number" min="1" max="100" />
+                        <div class="form-text">Порог прохождения в процентах от максимального балла сценария.</div>
+                        <span class="text-danger" asp-validation-for="Input.PassThresholdPercent"></span>
+                    </div>
+                </div>
+
+                <hr class="my-24" />
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-main rounded-pill" type="submit">Сохранить</button>
+                    <a class="btn btn-outline-main rounded-pill" asp-page="Index" asp-route-courseId="@Model.Input.CourseId">Назад</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const kind = document.getElementById('Input_VariantKind');
+            const block = document.getElementById('variantOfBlock');
+            function sync() {
+                const isEasier = kind && kind.value === 'Easier';
+                if (block) block.style.display = isEasier ? 'block' : 'none';
+            }
+            if (kind) kind.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

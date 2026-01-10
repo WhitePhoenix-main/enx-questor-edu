@@ -8,6 +8,7 @@
     <h1 class="mb-0">@Model.Course.Title</h1>
     <div class="d-flex gap-2">
         <a class="btn btn-outline-primary" asp-page="Edit" asp-route-id="@Model.Course.Id">Изменить</a>
+        <a class="btn btn-outline-secondary" asp-page="/Admin/Courses/Materials/Index" asp-route-courseId="@Model.Course.Id">Материалы</a>
         <a class="btn btn-outline-secondary" asp-page="Index">К списку</a>
     </div>
 </div>

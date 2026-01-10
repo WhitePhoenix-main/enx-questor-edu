@@ -8,6 +8,10 @@
 
 <h1>Изменить курс</h1>
 
+<div class="mb-3">
+    <a class="btn btn-outline-secondary" asp-page="/Admin/Courses/Materials/Index" asp-route-courseId="@Model.Id">Материалы курса</a>
+</div>
+
 <form method="post">
     <input type="hidden" asp-for="Id" />
 

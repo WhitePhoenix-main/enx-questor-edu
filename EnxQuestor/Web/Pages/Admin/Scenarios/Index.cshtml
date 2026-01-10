@@ -1,0 +1,93 @@
+@page
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model Web.Pages.Admin.Scenarios.IndexModel
+@{
+    ViewData["Title"] = "Сценарии — порядок и варианты";
+    Layout = "_LayoutTemplate";
+}
+
+<section class="py-120">
+    <div class="container">
+        <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-20">
+                <div>
+                    <h3 class="mb-6 text-neutral-500">Сценарии — порядок и варианты</h3>
+                    <p class="mb-0 text-neutral-500">Настройка <b>CourseOrder</b>, <b>VariantKind</b>, связи <b>Easier → Primary</b> и порога прохождения.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-main rounded-pill" asp-page="BulkOrder" asp-route-courseId="@Model.CourseId">
+                        Массовый порядок
+                    </a>
+                </div>
+            </div>
+
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label text-neutral-500">Поиск</label>
+                    <input class="form-control" type="text" name="q" value="@Model.Q" placeholder="Название или slug" />
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label text-neutral-500">Курс</label>
+                    <select class="form-select" name="courseId" asp-items="@(new SelectList(Model.Courses, "Id", "Title", Model.CourseId))">
+                        <option value="">— все курсы —</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-main rounded-pill" type="submit">Показать</button>
+                </div>
+                <div class="col-auto">
+                    <a class="btn btn-outline-main rounded-pill" asp-page="Index">Сбросить</a>
+                </div>
+            </form>
+
+            <hr class="my-24" />
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th class="text-neutral-500">Сценарий</th>
+                        <th class="text-neutral-500">Курс</th>
+                        <th class="text-neutral-500 text-center">Order</th>
+                        <th class="text-neutral-500">Вариант</th>
+                        <th class="text-neutral-500">VariantOf</th>
+                        <th class="text-neutral-500 text-center">Порог</th>
+                        <th class="text-neutral-500 text-center">Публ.</th>
+                        <th class="text-end" style="width:1%"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var s in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-neutral-500">@s.Title</div>
+                                <div class="text-neutral-500"><small><code>@s.Slug</code></small></div>
+                            </td>
+                            <td class="text-neutral-500">@(s.CourseTitle ?? "—")</td>
+                            <td class="text-neutral-500 text-center">@(s.CourseOrder?.ToString() ?? "—")</td>
+                            <td>
+                                <span class="badge @(s.VariantKind == Domain.Scenarios.ScenarioVariantKind.Primary ? "bg-success" : "bg-warning text-dark") rounded-pill">
+                                    @s.VariantKind
+                                </span>
+                            </td>
+                            <td class="text-neutral-500">@(s.VariantOfTitle ?? "—")</td>
+                            <td class="text-neutral-500 text-center">@s.PassThresholdPercent%</td>
+                            <td class="text-neutral-500 text-center">@(s.IsPublished ? "Да" : "Нет")</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-main rounded-pill" asp-page="Setup" asp-route-id="@s.Id">Настроить</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-24 text-neutral-500">
+                <small>
+                    В кабинете курса учитывается лучший результат попыток. Easier-вариант нельзя запускать напрямую — он появится только после 3 провалов на Primary.
+                </small>
+            </div>
+        </div>
+    </div>
+</section>
