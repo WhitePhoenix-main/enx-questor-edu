@@ -50,6 +50,10 @@ public class CourseModel : PageModel
         {
             IsEnrolled = await _context.CourseEnrollments
                 .AnyAsync(x => x.CourseId == course.Id && x.UserId == userId, ct);
+
+            // Если пользователь уже записан — ведём в "кабинет курса"
+            if (IsEnrolled)
+                return RedirectToPage("/Courses/CourseRoom", new { id = course.Id.ToString() });
         }
 
         return Page();
@@ -81,11 +85,11 @@ public class CourseModel : PageModel
 
         if (!already)
         {
-            _context.CourseEnrollments.Add(CourseEnrollment.Create(courseId, userId));
+            _context.CourseEnrollments.Add(CourseEnrollment.Create(userId, courseId));
             await _context.SaveChangesAsync(ct);
         }
 
         EnrollSuccess = "Вы успешно записались на курс.";
-        return RedirectToPage(new { id });
+        return RedirectToPage("/Courses/CourseRoom", new { id = courseId.ToString() });
     }
 }

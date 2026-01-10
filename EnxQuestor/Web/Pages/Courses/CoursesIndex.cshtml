@@ -1,6 +1,5 @@
 ﻿@page
 @model Web.Pages.Courses.CoursesIndexModel
-@inject AppDbContext _dbContext 
 
 @{
     ViewData["Title"] = "EduAll — Каталог курсов";
@@ -140,8 +139,7 @@
                                 <div class="form-check common-check mb-0">
                                     <input class="form-check-input" type="checkbox" name="categories" id="star5">
                                     <label class="form-check-label fw-normal flex-grow-1 flex-align gap-8" for="star5">
-                                        <span class="text-warning-600 text-xl d-flex"><i
-                                                class="ph-fill ph-star"></i></span>
+                                        <span class="text-warning-600 text-xl d-flex"><i class="ph-fill ph-star"></i></span>
                                         5 звёзд
                                     </label>
                                 </div>
@@ -151,8 +149,7 @@
                                 <div class="form-check common-check mb-0">
                                     <input class="form-check-input" type="checkbox" name="categories" id="star4">
                                     <label class="form-check-label fw-normal flex-grow-1 flex-align gap-8" for="star4">
-                                        <span class="text-warning-600 text-xl d-flex"><i
-                                                class="ph-fill ph-star"></i></span>
+                                        <span class="text-warning-600 text-xl d-flex"><i class="ph-fill ph-star"></i></span>
                                         4 звезды
                                     </label>
                                 </div>
@@ -162,8 +159,7 @@
                                 <div class="form-check common-check mb-0">
                                     <input class="form-check-input" type="checkbox" name="categories" id="star3">
                                     <label class="form-check-label fw-normal flex-grow-1 flex-align gap-8" for="star3">
-                                        <span class="text-warning-600 text-xl d-flex"><i
-                                                class="ph-fill ph-star"></i></span>
+                                        <span class="text-warning-600 text-xl d-flex"><i class="ph-fill ph-star"></i></span>
                                         3 звезды
                                     </label>
                                 </div>
@@ -173,8 +169,7 @@
                                 <div class="form-check common-check mb-0">
                                     <input class="form-check-input" type="checkbox" name="categories" id="star2">
                                     <label class="form-check-label fw-normal flex-grow-1 flex-align gap-8" for="star2">
-                                        <span class="text-warning-600 text-xl d-flex"><i
-                                                class="ph-fill ph-star"></i></span>
+                                        <span class="text-warning-600 text-xl d-flex"><i class="ph-fill ph-star"></i></span>
                                         2 звезды
                                     </label>
                                 </div>
@@ -184,8 +179,7 @@
                                 <div class="form-check common-check mb-0">
                                     <input class="form-check-input" type="checkbox" name="categories" id="star1s">
                                     <label class="form-check-label fw-normal flex-grow-1 flex-align gap-8" for="star1s">
-                                        <span class="text-warning-600 text-xl d-flex"><i
-                                                class="ph-fill ph-star"></i></span>
+                                        <span class="text-warning-600 text-xl d-flex"><i class="ph-fill ph-star"></i></span>
                                         1 звезда
                                     </label>
                                 </div>
@@ -198,15 +192,13 @@
                         <h6 class="text-lg mb-24 fw-medium">Популярные теги</h6>
                         <div class="flex-align flex-wrap gap-12">
                             <a href="course.html"
-                               class="border border-neutral-30 px-20 py-12 rounded-pill bg-white text-neutral-500 hover-border-main-600 hover-text-main-600">UI/UX
-                                дизайн</a>
+                               class="border border-neutral-30 px-20 py-12 rounded-pill bg-white text-neutral-500 hover-border-main-600 hover-text-main-600">UI/UX дизайн</a>
                             <a href="course.html"
                                class="border border-neutral-30 px-20 py-12 rounded-pill bg-white text-neutral-500 hover-border-main-600 hover-text-main-600">Веб-разработка</a>
                             <a href="course.html"
                                class="border border-neutral-30 px-20 py-12 rounded-pill bg-white text-neutral-500 hover-border-main-600 hover-text-main-600">WordPress</a>
                             <a href="course.html"
-                               class="border border-neutral-30 px-20 py-12 rounded-pill bg-white text-neutral-500 hover-border-main-600 hover-text-main-600">Машинное
-                                обучение</a>
+                               class="border border-neutral-30 px-20 py-12 rounded-pill bg-white text-neutral-500 hover-border-main-600 hover-text-main-600">Машинное обучение</a>
                             <a href="course.html"
                                class="border border-neutral-30 px-20 py-12 rounded-pill bg-white text-neutral-500 hover-border-main-600 hover-text-main-600">ИИ</a>
                             <a href="course.html"
@@ -252,24 +244,15 @@
 
             <div class="col-lg-8">
                 @{
-                    var t = _dbContext.Courses.Where(x => x.IsPublished).ToList();
+                    var t = Model.Courses;
                 }
                 <div class="course-list-wrapper">
-                    @if (TempData["EnrollSuccess"] is string okMsg)
-                    {
-                        <div class="alert alert-success rounded-12 mb-24">@okMsg</div>
-                    }
-                    @if (TempData["EnrollError"] is string errMsg)
-                    {
-                        <div class="alert alert-danger rounded-12 mb-24">@errMsg</div>
-                    }
                     <div class="flex-between gap-16 flex-wrap mb-40">
                         <span class="text-neutral-500">Показано 9 из @t.Count результатов</span>
                         <div class="flex-align gap-16">
                             <div class="flex-align gap-8">
                                 <span class="text-neutral-500 flex-shrink-0">Сортировать:</span>
-                                <select
-                                    class="form-select ps-20 pe-28 py-8 fw-medium rounded-pill bg-main-25 border border-neutral-30 text-neutral-700">
+                                <select class="form-select ps-20 pe-28 py-8 fw-medium rounded-pill bg-main-25 border border-neutral-30 text-neutral-700">
                                     <option value="1">Сначала новые</option>
                                     <option value="2">В тренде</option>
                                     <option value="3">Популярные</option>
@@ -284,18 +267,16 @@
 
                     <div class="row gy-4">
                         @{
-                            foreach (var scenario in t)
+                            foreach (var course in t)
                             {
                                 <div class="col-12">
-                                    <div
-                                        class="course-item bg-main-25 rounded-16 p-12 h-100 border border-neutral-30 list-view">
+                                    <div class="course-item bg-main-25 rounded-16 p-12 h-100 border border-neutral-30 list-view">
                                         <div class="course-item__thumb rounded-12 overflow-hidden position-relative">
-                                            <a href="@Url.CaourseIndex(scenario.Id.ToString())" class="w-100 h-100">
+                                            <a href="@Url.Page("/Courses/Course", new { id = course.Id.ToString() })" class="w-100 h-100">
                                                 <img src="~/assets/images/thumbs/course-img1.png" alt="Изображение курса"
                                                      class="course-item__img rounded-12 cover-img transition-2">
                                             </a>
-                                            <div
-                                                class="flex-align gap-8 bg-main-600 rounded-pill px-24 py-12 text-white position-absolute inset-block-start-0 inset-inline-start-0 mt-20 ms-20 z-1">
+                                            <div class="flex-align gap-8 bg-main-600 rounded-pill px-24 py-12 text-white position-absolute inset-block-start-0 inset-inline-start-0 mt-20 ms-20 z-1">
                                                 <span class="text-2xl d-flex"><i class="ph ph-clock"></i></span>
                                                 <span class="text-lg fw-medium">9ч 36м</span>
                                             </div>
@@ -307,27 +288,27 @@
                                         <div class="course-item__content flex-grow-1">
                                             <div class="">
                                                 <h4 class="mb-28">
-                                                    <a href="course-details.html" class="link text-line-2">@scenario.Title</a>
+                                                    <a href="@Url.Page("/Courses/Course", new { id = course.Id.ToString() })" class="link text-line-2">@course.Title</a>
                                                 </h4>
                                                 <div class="flex-between gap-8 flex-wrap mb-16">
                                                     <div class="flex-align gap-8">
                                                         <span class="text-neutral-700 text-2xl d-flex">
-                                                            <i
-                                                                class="ph-bold ph-video-camera"></i></span>
+                                                            <i class="ph-bold ph-video-camera"></i>
+                                                        </span>
                                                         <span class="text-neutral-700 text-lg fw-medium">20 уроков</span>
                                                     </div>
                                                     <div class="flex-align gap-8">
                                                         <span class="text-neutral-700 text-2xl d-flex">
-                                                            <i
-                                                                class="ph-bold ph-chart-bar"></i></span>
+                                                            <i class="ph-bold ph-chart-bar"></i>
+                                                        </span>
                                                         <span class="text-neutral-700 text-lg fw-medium">Начальный</span>
                                                     </div>
                                                 </div>
                                                 <div class="flex-between gap-8 flex-wrap">
                                                     <div class="flex-align gap-4">
                                                         <span class="text-2xl fw-medium text-warning-600 d-flex">
-                                                            <i
-                                                                class="ph-fill ph-star"></i></span>
+                                                            <i class="ph-fill ph-star"></i>
+                                                        </span>
                                                         <span class="text-lg text-neutral-700">
                                                             4.7 <span class="text-neutral-100">(6.4k)</span>
                                                         </span>
@@ -341,23 +322,36 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div
-                                                class="flex-between gap-8 pt-24 border-top border-neutral-50 mt-28 border-dashed border-0">
+
+                                            <div class="flex-between gap-8 pt-24 border-top border-neutral-50 mt-28 border-dashed border-0">
                                                 <h4 class="mb-0 text-main-two-600">$148</h4>
-                                                <form method="post" asp-page-handler="Enroll" asp-route-courseId="@scenario.Id" class="m-0">
-                                                    <button type="submit"
-                                                            class="flex-align gap-8 text-main-600 hover-text-decoration-underline transition-1 fw-semibold bg-transparent border-0 p-0">
-                                                        Записаться
+
+                                                @if (course.IsEnrolled)
+                                                {
+                                                    <a href="@Url.Page("/Courses/CourseRoom", new { id = course.Id.ToString() })"
+                                                       class="flex-align gap-8 text-main-600 hover-text-decoration-underline transition-1 fw-semibold"
+                                                       tabindex="0">
+                                                        Перейти на курс
                                                         <i class="ph ph-arrow-right"></i>
-                                                    </button>
-                                                </form>
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <form method="post" asp-page-handler="Enroll" class="d-inline">
+                                                        <input type="hidden" name="courseId" value="@course.Id" />
+                                                        <button type="submit"
+                                                                class="flex-align gap-8 text-main-600 hover-text-decoration-underline transition-1 fw-semibold p-0 border-0 bg-transparent">
+                                                            Записаться
+                                                            <i class="ph ph-arrow-right"></i>
+                                                        </button>
+                                                    </form>
+                                                }
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             }
                         }
-
                     </div>
                 </div>
 
@@ -391,7 +385,6 @@
         </div>
     </div>
 </section>
-<!-- ============================== Course List View Section End ============================== -->
 
 <!-- ================================= Certificate Section Start ================================= -->
 <div class="certificate">
@@ -428,4 +421,3 @@
     </div>
 </div>
 <!-- ================================= Certificate Section End ================================= -->
-

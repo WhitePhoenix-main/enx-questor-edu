@@ -1,0 +1,353 @@
+@page
+@using Domain.Courses
+@model Web.Pages.Courses.CourseRoomModel
+
+@{
+    ViewData["Title"] = "ENXQuestor — Кабинет курса";
+    Layout = "_LayoutTemplate";
+}
+
+<section class="py-120 position-relative">
+    <div class="container">
+        <div class="row gy-4">
+            <div class="col-lg-8">
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-32 mb-24">
+                    <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-16">
+                        <div>
+                            <h3 class="mb-4 text-neutral-500">@Model.CourseTitle</h3>
+                            <p class="mb-0 text-neutral-500">
+                                Ваш прогресс по курсу и доступные этапы. Сценарии открываются по порядку.
+                            </p>
+                        </div>
+                        @if (Model.CourseCompleted)
+                        {
+                            <span class="badge bg-success rounded-pill px-3 py-2">Курс завершён</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-main rounded-pill px-3 py-2">В процессе</span>
+                        }
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mb-10">
+                        <div class="text-neutral-500 fw-medium">Прогресс курса</div>
+                        <div class="text-neutral-500">@Model.CompletedStages из @Model.TotalStages</div>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 12px;">
+                        <div class="progress-bar" role="progressbar"
+                             style="width: @Model.CourseProgressPercent%; transition: width .8s ease;"
+                             aria-valuenow="@Model.CourseProgressPercent" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-32">
+                    <div class="d-flex align-items-center justify-content-between mb-20">
+                        <h5 class="mb-0 text-neutral-500">Этапы курса</h5>
+                        <a class="btn btn-outline-main rounded-pill"
+                           href="@Url.Page("/Courses/Course", new { id = Model.CourseId.ToString() })">
+                            Страница курса
+                        </a>
+                    </div>
+
+                    @if (Model.Stages.Count == 0)
+                    {
+                        <div class="alert alert-info mb-0">
+                            У этого курса пока нет настроенных сценариев.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-16">
+                            @foreach (var s in Model.Stages)
+                            {
+                                <div class="border border-neutral-30 rounded-16 p-20">
+                                    <div class="d-flex flex-wrap gap-2 align-items-start justify-content-between">
+                                        <div class="pe-16" style="min-width: 260px;">
+                                            <div class="d-flex gap-2 align-items-center mb-8">
+                                                <span class="badge bg-neutral-100 text-neutral-500 rounded-pill">Этап @s.Order</span>
+
+                                                @if (s.IsPassed)
+                                                {
+                                                    <span class="badge bg-success rounded-pill"><i class="ph ph-check-circle me-6"></i>Пройден</span>
+                                                }
+                                                else if (s.IsLocked)
+                                                {
+                                                    <span class="badge bg-neutral-200 text-neutral-500 rounded-pill"><i class="ph ph-lock me-6"></i>Закрыт</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-main rounded-pill"><i class="ph ph-play-circle me-6"></i>Открыт</span>
+                                                }
+                                            </div>
+
+                                            <div class="fw-semibold text-neutral-500">@s.Title</div>
+
+                                            <div class="text-neutral-500 mt-10">
+                                                <small>
+                                                    Порог: <b>@s.Primary.ThresholdPercent%</b>
+                                                    · Нужно: <b>@s.Primary.PassScore</b> из <b>@s.Primary.MaxScore</b>
+                                                    · Лучший результат: <b>@s.Primary.BestScore</b>
+                                                </small>
+                                            </div>
+
+                                            <div class="mt-10">
+                                                <div class="progress rounded-pill" style="height: 10px;">
+                                                    <div class="progress-bar" role="progressbar"
+                                                         style="width: @s.Primary.ProgressPercent%; transition: width .8s ease;"
+                                                         aria-valuenow="@s.Primary.ProgressPercent" aria-valuemin="0" aria-valuemax="100"></div>
+                                                </div>
+                                            </div>
+
+                                            <div class="text-neutral-500 mt-10">
+                                                <small>
+                                                    Неудачных попыток: <b>@s.FailedAttempts</b>
+                                                    @if (s.Easier is not null && !s.IsPassed)
+                                                    {
+                                                        <span class="ms-10">До упрощения осталось: <b>@s.AttemptsLeftToEasier</b></span>
+                                                    }
+                                                </small>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex flex-column gap-2" style="min-width: 180px;">
+                                            @if (s.IsLocked)
+                                            {
+                                                <button class="btn btn-outline-secondary rounded-pill" disabled>Недоступно</button>
+                                            }
+                                            else
+                                            {
+                                                    var startScenarioId = (!s.IsPassed && s.EasierUnlocked && s.Easier is not null)
+                                                        ? s.Easier.ScenarioId
+                                                        : s.Primary.ScenarioId;
+                                                    var startLabel = s.IsPassed
+                                                        ? "Пройти снова"
+                                                        : (startScenarioId == s.Primary.ScenarioId ? "Начать" : "Начать (упрощённый)");
+
+                                                    <a class="btn btn-main rounded-pill"
+                                                       href="@Url.Page("/Attempts/Play", new { id = startScenarioId.ToString() })">
+                                                        @startLabel
+                                                    </a>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    @if (s.IsLocked && s.LockReason is not null)
+                                    {
+                                        <div class="text-neutral-500 mt-12"><small>@s.LockReason</small></div>
+                                    }
+
+                                    @if (s.Easier is not null)
+                                    {
+                                        <div class="mt-18 border border-neutral-30 rounded-16 p-16" style="background: rgba(255,255,255,.02)">
+                                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-10">
+                                                <div class="fw-semibold text-neutral-500">
+                                                    <i class="ph ph-sparkle me-6"></i>Упрощённый вариант
+                                                </div>
+                                                @if (s.Easier.Passed)
+                                                {
+                                                    <span class="badge bg-success rounded-pill">Пройден</span>
+                                                }
+                                                else if (s.EasierUnlocked)
+                                                {
+                                                    <span class="badge bg-main rounded-pill">Открыт</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-neutral-200 text-neutral-500 rounded-pill">Закрыт</span>
+                                                }
+                                            </div>
+
+                                            <div class="text-neutral-500">
+                                                <small>
+                                                    Порог: <b>@s.Easier.ThresholdPercent%</b>
+                                                    · Нужно: <b>@s.Easier.PassScore</b> из <b>@s.Easier.MaxScore</b>
+                                                    · Лучший результат: <b>@s.Easier.BestScore</b>
+                                                </small>
+                                            </div>
+
+                                            <div class="mt-10">
+                                                <div class="progress rounded-pill" style="height: 10px;">
+                                                    <div class="progress-bar" role="progressbar"
+                                                         style="width: @s.Easier.ProgressPercent%; transition: width .8s ease;"
+                                                         aria-valuenow="@s.Easier.ProgressPercent" aria-valuemin="0" aria-valuemax="100"></div>
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-12">
+                                                <div class="text-neutral-500">
+                                                    @if (!s.EasierUnlocked && !s.IsPassed)
+                                                    {
+                                                        <small>Откроется после <b>3</b> провалов основного этапа.</small>
+                                                    }
+                                                    else
+                                                    {
+                                                        <small>Можно пройти, если основной этап не получается.</small>
+                                                    }
+                                                </div>
+
+                                                @if (!s.IsPassed && s.EasierUnlocked)
+                                                {
+                                                    <a class="btn btn-outline-main rounded-pill"
+                                                       href="@Url.Page("/Attempts/Play", new { id = s.Easier.ScenarioId.ToString() })">
+                                                        Запустить
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <button class="btn btn-outline-secondary rounded-pill" disabled>Недоступно</button>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-32 mt-24">
+                    <div class="d-flex align-items-center justify-content-between mb-16">
+                        <h5 class="mb-0 text-neutral-500">Материалы</h5>
+                        <span class="badge bg-neutral-100 text-neutral-500 rounded-pill">@Model.Materials.Count</span>
+                    </div>
+
+                    @if (Model.Materials.Count == 0)
+                    {
+                        <div class="alert alert-info mb-0">Материалы для этого курса пока не добавлены.</div>
+                    }
+                    else
+                    {
+                        <div class="row gy-16">
+                            @foreach (var m in Model.Materials)
+                            {
+                                <div class="col-md-6">
+                                    <div class="border border-neutral-30 rounded-16 p-20 h-100">
+                                        <div class="d-flex gap-12">
+                                            <div class="flex-shrink-0 rounded-12 d-flex align-items-center justify-content-center"
+                                                 style="width: 44px; height: 44px; background: rgba(255,255,255,.04)">
+                                                <i class="ph @MaterialIcon(m.Kind) text-neutral-500" style="font-size: 22px"></i>
+                                            </div>
+
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex align-items-start justify-content-between gap-2">
+                                                    <div class="fw-semibold text-neutral-500">@m.Title</div>
+                                                    <span class="badge bg-neutral-100 text-neutral-500 rounded-pill">@m.Kind</span>
+                                                </div>
+
+                                                @if (!string.IsNullOrWhiteSpace(m.Content))
+                                                {
+                                                    <div class="text-neutral-500 mt-6"><small>@Excerpt(m.Content)</small></div>
+                                                }
+
+                                                <div class="d-flex align-items-center justify-content-between gap-2 mt-12">
+                                                    <div class="text-neutral-500">
+                                                        @if (m.DurationMinutes is not null)
+                                                        {
+                                                            <small><i class="ph ph-clock me-6"></i>@m.DurationMinutes мин</small>
+                                                        }
+                                                    </div>
+                                                    @if (!string.IsNullOrWhiteSpace(m.Url))
+                                                    {
+                                                        <a class="btn btn-outline-main btn-sm rounded-pill" href="@m.Url" target="_blank" rel="noopener">Открыть</a>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-24 position-sticky" style="top: 110px;">
+                    <div class="d-flex align-items-center justify-content-between mb-16">
+                        <h5 class="mb-0 text-neutral-500">Ваш уровень</h5>
+                        <span class="badge bg-neutral-100 text-neutral-500 rounded-pill">Lvl @Model.Level</span>
+                    </div>
+
+                    <div class="mb-10 d-flex align-items-center justify-content-between">
+                        <div class="text-neutral-500 fw-medium">XP</div>
+                        <div class="text-neutral-500">@Model.XpInLevel / @Model.XpPerLevel</div>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 10px;">
+                        <div class="progress-bar" role="progressbar"
+                             style="width: @Model.LevelProgressPercent%; transition: width .8s ease;"
+                             aria-valuenow="@Model.LevelProgressPercent" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+
+                    <hr class="my-24" />
+
+                    <div class="d-flex align-items-center justify-content-between mb-12">
+                        <h6 class="mb-0 text-neutral-500">Сертификат</h6>
+                        @if (Model.CertificateId is not null)
+                        {
+                            <span class="badge bg-success rounded-pill">Готов</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-neutral-200 text-neutral-500 rounded-pill">Нет</span>
+                        }
+                    </div>
+
+                    @if (Model.CertificateId is not null)
+                    {
+                        <div class="text-neutral-500 mb-12">
+                            Номер: <b>@Model.CertificateNumber</b>
+                        </div>
+                        <a class="btn btn-main rounded-pill w-100"
+                           href="@Url.Page("/Courses/Certificate", new { id = Model.CourseId })">
+                            Открыть сертификат
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="text-neutral-500 mb-0">
+                            Сертификат появится после прохождения всех этапов курса.
+                        </div>
+                    }
+                </div>
+
+                <div class="bg-main-25 border border-neutral-30 rounded-16 p-24 mt-24 floating-card">
+                    <h6 class="mb-10 text-neutral-500">Подсказка</h6>
+                    <p class="text-neutral-500 mb-0">
+                        Если застряли на этапе — после 3 неудачных попыток откроется упрощённый сценарий.
+                        Внутри этапов учитывается лучший результат.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@functions {
+    public static string Excerpt(string? text, int max = 160)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "";
+        var t = text.Trim();
+        return t.Length <= max ? t : t.Substring(0, max).TrimEnd() + "…";
+    }
+
+    public static string MaterialIcon(CourseMaterialKind kind)
+        => kind switch
+        {
+            CourseMaterialKind.Article => "ph-file-text",
+            CourseMaterialKind.Video => "ph-play-circle",
+            CourseMaterialKind.Link => "ph-link",
+            _ => "ph-note"
+        };
+}
+
+<style>
+    .floating-card {
+        animation: floaty 4s ease-in-out infinite;
+    }
+
+    @@keyframes floaty {
+        0% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+        100% { transform: translateY(0); }
+    }
+</style>
