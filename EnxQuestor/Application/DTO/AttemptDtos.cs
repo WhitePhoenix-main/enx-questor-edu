@@ -9,11 +9,30 @@ public record StartAttemptResponse(Guid AttemptId);
 
 public record AnswerRequest(Guid AttemptId, Guid StepId, string AnswerJson);
 
-public record AnswerResponse(bool IsCorrect, int ScoreAwarded);
+/// <summary>
+/// Ответ на шаг. Дополнительные поля (XP/Level) имеют дефолты, чтобы не ломать существующие вызовы.
+/// </summary>
+public record AnswerResponse(
+    bool IsCorrect,
+    int ScoreAwarded,
+    int XpAwarded = 0,
+    int TotalXp = 0,
+    int Level = 1);
 
 public record FinishAttemptRequest(Guid AttemptId);
 
-public record FinishAttemptResponse(Guid AttemptId, int TotalScore);
+/// <summary>
+/// Завершение попытки. Новые поля имеют дефолтные значения для обратной совместимости.
+/// </summary>
+public record FinishAttemptResponse(
+    Guid AttemptId,
+    int TotalScore,
+    bool Passed = false,
+    int XpAwarded = 0,
+    Guid? CourseId = null,
+    bool CourseCompleted = false,
+    Guid? CertificateId = null,
+    string? CertificateNumber = null);
 
 public record AttemptViewDto(
     Guid Id,
