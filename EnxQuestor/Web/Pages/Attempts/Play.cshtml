@@ -98,7 +98,72 @@ else
                     </script>
                 </form>
             }
-            @* ---------- ShortAnswer ---------- *@
+            
+            @* ---------- Multi choice ---------- *@
+            else if (s.StepType.ToString() == "Multi")
+            {
+                <form method="post" asp-page-handler="Answer" asp-route-n="@Model.CurrentStepNumber" class="step-form mt-3">
+                    <input type="hidden" name="id" value="@Model.Attempt.Id" />
+                    <input type="hidden" name="answerJson" id="ans-@s.Id" />
+
+                    <div id="opts-@s.Id" class="mb-3"></div>
+
+                    <button type="submit" class="btn">Сохранить ответ</button>
+
+                    <script>
+                        (function () {
+                            var root = document.getElementById('opts-@s.Id');
+                            var raw = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(s.Content ?? ""));
+                            var cfg = {};
+                            try {
+                                var trimmed = (raw || "").trim();
+                                if (trimmed.length) cfg = JSON.parse(trimmed);
+                            } catch (e) {
+                                console.warn('Не удалось распарсить JSON шага:', raw, e);
+                                cfg = {};
+                            }
+
+                            var options = cfg.options || cfg.Options || cfg.choices || cfg.Choices || cfg.answers || cfg.Answers || [];
+                            if (!Array.isArray(options) || options.length === 0) {
+                                root.textContent = 'Нет вариантов ответа (проверьте JSON в Content).';
+                                return;
+                            }
+
+                            options.forEach(function (o, i) {
+                                var id = 'choice-@s.Id-' + i;
+                                var text = (typeof o === 'string') ? o : (o.text || o.label || o.title || JSON.stringify(o));
+                                var val  = (typeof o === 'string') ? o : (o.value ?? text);
+
+                                var c = document.createElement('input');
+                                c.type = 'checkbox';
+                                c.name = 'choice-@s.Id';
+                                c.value = String(val);
+                                c.id = id;
+
+                                var l = document.createElement('label');
+                                l.setAttribute('for', id);
+                                l.textContent = String(text);
+                                l.className = 'ml-2 mr-4';
+
+                                var wrap = document.createElement('div');
+                                wrap.className = 'mb-1 flex items-center';
+                                wrap.appendChild(c);
+                                wrap.appendChild(l);
+                                root.appendChild(wrap);
+                            });
+
+                            var form = root.closest('form');
+                            form.addEventListener('submit', function () {
+                                var checked = Array.prototype.slice.call(root.querySelectorAll('input[type=checkbox]:checked'))
+                                    .map(function (x) { return x.value; });
+                                document.getElementById('ans-@s.Id').value = JSON.stringify({ choices: checked });
+                            });
+                        })();
+                    </script>
+                </form>
+            }
+            
+@* ---------- ShortAnswer ---------- *@
             else if (s.StepType.ToString() == "ShortAnswer")
             {
                 <form method="post" asp-page-handler="Answer" asp-route-n="@Model.CurrentStepNumber" class="step-form mt-3">
@@ -120,6 +185,63 @@ else
                     </script>
                 </form>
             }
+@* ---------- Code (manual) ---------- *@
+            else if (s.StepType.ToString() == "Code")
+            {
+                <form method="post" asp-page-handler="Answer" asp-route-n="@Model.CurrentStepNumber" class="step-form mt-3">
+                    <input type="hidden" name="id" value="@Model.Attempt.Id" />
+                    <input type="hidden" name="answerJson" id="ans-@s.Id" />
+
+                    <textarea class="w-full border rounded p-2 mb-3" id="code-@s.Id" rows="10" placeholder="Вставьте код..."></textarea>
+
+                    <button type="submit" class="btn">Сохранить ответ</button>
+
+                    <script>
+                        (function () {
+                            var form = document.currentScript.closest('form');
+                            form.addEventListener('submit', function () {
+                                var ta = form.querySelector('#code-@s.Id');
+                                document.getElementById('ans-@s.Id').value = JSON.stringify({ code: ta.value || null });
+                            });
+                        })();
+                    </script>
+                </form>
+                <div class="text-sm text-slate-500">Этот шаг может требовать ручной проверки.</div>
+            }
+            @* ---------- File (manual) ---------- *@
+            else if (s.StepType.ToString() == "File")
+            {
+                <form method="post" asp-page-handler="Answer" asp-route-n="@Model.CurrentStepNumber" class="step-form mt-3">
+                    <input type="hidden" name="id" value="@Model.Attempt.Id" />
+                    <input type="hidden" name="answerJson" id="ans-@s.Id" />
+
+                    <input class="w-full border rounded p-2 mb-3" id="filelink-@s.Id" placeholder="Ссылка на файл (если нужно)" />
+
+                    <button type="submit" class="btn">Сохранить ответ</button>
+
+                    <script>
+                        (function () {
+                            var form = document.currentScript.closest('form');
+                            form.addEventListener('submit', function () {
+                                var inp = form.querySelector('#filelink-@s.Id');
+                                document.getElementById('ans-@s.Id').value = JSON.stringify({ link: inp.value || null });
+                            });
+                        })();
+                    </script>
+                </form>
+                <div class="text-sm text-slate-500">Загрузка файлов пока не реализована — можно указать ссылку.</div>
+            }
+            @* ---------- Fallback ---------- *@
+            else
+            {
+                <div class="text-sm text-slate-500 mb-3">Тип шага <b>@s.StepType</b> пока не поддерживается в UI. Вы можете перейти дальше, но оценка может требовать ручной проверки.</div>
+                <form method="post" asp-page-handler="Answer" asp-route-n="@Model.CurrentStepNumber" class="mt-2">
+                    <input type="hidden" name="id" value="@Model.Attempt.Id" />
+                    <input type="hidden" name="answerJson" value='{"skip":true}' />
+                    <button type="submit" class="btn">Далее</button>
+                </form>
+            }
+
         </div>
     }
 }
